@@ -31,7 +31,7 @@ expectations as the endpoints gain behavior.
    Log trace lookup and event persistence
    outcomes in the service, including accepted `ERROR` results. Use Spring Data
    `JpaRepository` interfaces as in the starter's health feature. Replace the scaffold
-   expectations with real persistence behavior. Test: `DB-2`.
+   expectations with real persistence behavior. Tests: `DB-2` and `DB-3`.
 7. **Find or create a trace and update its status.** Add an internal service method that finds or creates
    the trace by its required external `traceId`. Use a database-generated numeric primary key
    and a unique external `traceId`. Initialize new traces to `STARTED`. For every event,

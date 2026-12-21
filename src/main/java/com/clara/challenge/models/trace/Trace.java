@@ -13,6 +13,7 @@ import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Entity
@@ -48,6 +49,7 @@ public class Trace {
     private Instant nextExpectedBefore;
 
     @Transient
+    @Setter
     private long eventsReceived;
 
     protected Trace() {}

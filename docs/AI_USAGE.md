@@ -42,6 +42,7 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
   into shared model classes at the candidate's request.
 - Checked health and feature layout guidance, retained the seeded database check, and grouped
   endpoint code by feature.
+- Wired both watchdog endpoints to persistence and verified the seeded POST-to-GET flow with Hurl.
 
 ## Accepted suggestions
 

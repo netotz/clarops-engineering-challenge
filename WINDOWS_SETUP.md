@@ -60,9 +60,12 @@ mvn test
 
 ## Run Hurl manually
 
-Keep `mvn spring-boot:run` open. From the repository root in a second PowerShell window:
+Keep `mvn spring-boot:run` open. Apply the [current schema](docs/README.md#run-and-validate)
+if needed, then seed the smoke-test trace from the repository root in a second PowerShell
+window. Run the Hurl tests in the same window:
 
 ```powershell
+Get-Content -Raw hurl/fixtures/seed-trace.sql | docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T challenge-postgresql sh -c 'PGPASSWORD="$POSTGRESQL_PASSWORD" psql -h localhost -U "$POSTGRESQL_USERNAME" -d "$POSTGRESQL_DATABASE" -v ON_ERROR_STOP=1'
 hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
 ```
 

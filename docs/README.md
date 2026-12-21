@@ -85,7 +85,7 @@ it may have on transitions.
 
 ### Open decisions
 
-TTL boundary and unknown traces.
+TTL boundary.
 Resolve the starter's `/api` prefix against the specified routes.
 
 - A missing TTL provides no expiry deadline. Confirm whether an expectation without a TTL
@@ -129,6 +129,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | POST-2 | Unit, Hurl | Send JSON with `finalEvent` set or omitted, or omit a required field | Map `finalEvent` to `isFinal`, default omission to false, return 501 for valid input, and return 400 for missing required input. |
 | DB-1 | PostgreSQL | Initialize the schema and save two events with the same external ID | Both mappings work. Rows have distinct generated IDs and the same supplied ID. |
 | DB-2 | Hurl; PostgreSQL if needed | POST an event for a seeded trace, then GET it | Return the existing trace and show the event count growing. If the count is unavailable, verify the event row with a focused database check. |
+| DB-3 | Hurl | GET a trace ID that has no trace row | HTTP 404. |
 | TRACE-1 | Unit, Hurl | First non-final event has no next expectation or TTL | Create the trace. GET returns `STARTED` with no deadline. |
 | TRACE-2 | Unit, Hurl | First non-final event defines an expectation and TTL | GET returns `WAITING_OTHER_EVENT` with the expected name and deadline. |
 | TRACE-3 | Unit | First event is final | Create the trace as `COMPLETED`. |
@@ -149,7 +150,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | ORDER-2 | PostgreSQL, Hurl | Two events share `occurredAt` and external `eventId` but set different expectations | Store both. Use the expectation from the greater generated row ID. |
 | REPEAT-1 | Hurl | Submit identical event JSON twice to a non-completed trace | Accept both. The event count grows by two. |
 
-Add one case each for an unknown trace, an exact-deadline read, and a named expectation
+Add one case each for an exact-deadline read and a named expectation
 without a TTL once their outcomes are decided. Keep Hurl assertions on public responses.
 
 ## Run and validate
@@ -162,15 +163,14 @@ docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T chall
 ```
 
 See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
-With the service running, check the GET and POST scaffolds from the repository root:
+With the service running, seed the test trace and run the HTTP checks from the repository root.
+See the [Windows Hurl instructions](../WINDOWS_SETUP.md#run-hurl-manually) for the fixture command.
 
 ```text
 hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
 ```
 
-Expect HTTP 200 with `traceId: "smoke-trace"` and `status: "STARTED"` for
-`GET /api/traces/smoke-trace/status`, plus a matching trace ID entry in `logs/clarops.log`.
-The response is a stub with zero events until the service reads persisted traces.
-Expect HTTP 501 and an ingestion request entry for valid `POST /api/events` input, or HTTP 400
-if required event fields are missing.
+GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
+unknown trace. POST returns HTTP 201 after saving the event, or HTTP 400 for invalid input.
+Creating traces from events and updating status are later slices.
 
