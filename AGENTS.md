@@ -22,8 +22,8 @@
 
 - [docs/PROMPTS.md](docs/PROMPTS.md) — Summarize prompts by topic in a few short sentences each.
   Merge related follow-ups into the existing summary. Add an entry for a new topic only.
-  Preserve the exact unit-test standard and Hurl generation or refinement prompts required
-  for submission.
+  Summarize user prompts in the AI usage records. Preserve exact prompt text only when
+  explicitly required for submission.
 - [docs/AI_USAGE.md](docs/AI_USAGE.md) — Record Codex and other tools used. Update the log when
   there is new assisted work, a suggestion accepted or rejected, a correction, or manual review.
   Include the reason for rejected suggestions and distinguish candidate decisions from AI output.
