@@ -26,8 +26,14 @@ Build a distributed event watchdog on the Spring Boot and PostgreSQL starter. Bu
 ## Assumptions, decisions, and trade-offs
 
 Pending decisions include the TTL clock, duplicate and unexpected events, late arrivals,
-post-completion behavior, unknown traces, metadata storage, and state consistency. Define
-the status response and resolve the starter's `/api` prefix against the specified routes.
+post-completion behavior, unknown traces, and state consistency. Resolve the starter's
+`/api` prefix against the specified routes.
+
+- Omit event metadata from the MVP to focus on trace tracking. Use JSON if flexible metadata
+  is added later.
+- Start the trace response model with the assessment example fields: `traceId`, `status`,
+  `lastEventName`, `lastEventResult`, `nextExpectedEvent`, `nextExpectedBefore`, and
+  `eventsReceived`.
 
 ## Run and validate
 

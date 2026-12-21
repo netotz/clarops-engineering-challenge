@@ -16,6 +16,7 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Drafted the Windows setup guide and initialized these assessment notes.
 - Drafted repository guidance for keeping the assessment records current during Codex work.
 - Condensed the assessment into a working reference and grouped prompt summaries by topic.
+- Drafted runnable development slices from the candidate's plan and recorded the metadata decision.
 
 ## Accepted suggestions
 

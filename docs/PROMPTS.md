@@ -3,4 +3,5 @@
 - Review the assessment and starter. Identify requirements, exclusions, and AI disclosure rules.
 - Verify Windows tools and Docker-backed startup. Write a separate PowerShell guide.
 - Set up concise assessment notes and Codex guidance. Group prompt summaries and limit task-log edits.
+- Draft runnable slices for GET, POST, and Java record wiring with tests. Defer metadata and implementation.
 
