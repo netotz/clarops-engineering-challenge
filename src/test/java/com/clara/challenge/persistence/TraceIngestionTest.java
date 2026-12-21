@@ -14,6 +14,8 @@ import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,54 @@ class TraceIngestionTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Test
+    void tryReceiveEvent_WhenEventsAreOutOfOrderOrTied_UsesEventTimeThenRowId() {
+        var traceId = UUID.randomUUID().toString();
+        var occurredAt = Instant.EPOCH.plusSeconds(60);
+        eventService.tryReceiveEvent(new Event("reused-id", traceId, "RECEIVED", EventResult.SUCCESS,
+                occurredAt, "APPROVED", 30L, false));
+        eventService.tryReceiveEvent(new Event("older-id", traceId, "OTHER", EventResult.SUCCESS,
+                Instant.EPOCH, "IGNORED", 30L, false));
+        var beforeTie = traceRepository.findByTraceId(traceId).orElseThrow();
+        assertEquals("APPROVED", beforeTie.getNextExpectedEvent());
+
+        eventService.tryReceiveEvent(new Event("reused-id", traceId, "APPROVED", EventResult.SUCCESS,
+                occurredAt, "CONFIRMED", 60L, false));
+        entityManager.flush();
+        entityManager.clear();
+        var trace = traceRepository.findByTraceId(traceId).orElseThrow();
+
+        assertEquals("CONFIRMED", trace.getNextExpectedEvent());
+        assertEquals(occurredAt.plusSeconds(60), trace.getNextExpectedBefore());
+        assertEquals(3, traceRepository.countEventsByTraceId(traceId));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "APPROVED, CONFIRMED, 60, false, WAITING_OTHER_EVENT",
+        "OTHER,    ,         ,   false, STARTED",
+        "OTHER,    ,         ,   true,  COMPLETED"
+    })
+    void tryReceiveEvent_WhenTraceHasExpired_UpdatesStatusForAcceptedEvent(
+            String eventName, String nextEvent, Long ttl, boolean isFinal, TraceStatus expected) {
+        var traceId = UUID.randomUUID().toString();
+        eventService.tryReceiveEvent(new Event("start", traceId, "RECEIVED", EventResult.SUCCESS,
+                Instant.EPOCH, "APPROVED", 30L, false));
+        var expired = traceService.getTrace(traceId).orElseThrow();
+        assertEquals(TraceStatus.TTL_EXPIRED_FOR_EVENT, expired.getStatus());
+        var occurredAt = Instant.EPOCH.plusSeconds(60);
+
+        eventService.tryReceiveEvent(new Event("late", traceId, eventName, EventResult.SUCCESS,
+                occurredAt, nextEvent, ttl, isFinal));
+        entityManager.flush();
+        entityManager.clear();
+        var trace = traceRepository.findByTraceId(traceId).orElseThrow();
+
+        assertEquals(expected, trace.getStatus());
+        assertEquals(nextEvent, trace.getNextExpectedEvent());
+        assertEquals(2, traceRepository.countEventsByTraceId(traceId));
+    }
 
     @Test
     void tryReceiveEvent_WhenTraceIsCompleted_RejectsWithoutWriting() {
@@ -73,11 +123,11 @@ class TraceIngestionTest {
     @Test
     void expireIfCurrent_WhenVersionIsStale_PreservesTheNewWait() {
         var trace = new Trace(UUID.randomUUID().toString(), TraceStatus.STARTED);
-        trace.initializeExpectation("APPROVED", Instant.EPOCH);
+        trace.updateExpectation("APPROVED", Instant.EPOCH);
         entityManager.persist(trace);
         entityManager.flush();
         var observedVersion = trace.getVersion();
-        trace.initializeExpectation("CONFIRMED", Instant.EPOCH.plusSeconds(30));
+        trace.updateExpectation("CONFIRMED", Instant.EPOCH.plusSeconds(30));
         entityManager.flush();
 
         var updatedRows = traceRepository.expireIfCurrent(trace.getId(), observedVersion,

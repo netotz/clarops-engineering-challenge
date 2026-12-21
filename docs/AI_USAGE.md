@@ -49,6 +49,8 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
   and define the full schema in the initialization script.
 - Implemented read-time expiry and tested deadline boundaries and a stale PostgreSQL update.
 - Added the completed-trace guard and PostgreSQL and Hurl cases for rejected writes.
+- Implemented later-event transitions and drafted PostgreSQL and Hurl cases for recovery,
+  event-time ordering, and repeated submissions.
 
 ## Accepted suggestions
 

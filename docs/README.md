@@ -76,8 +76,10 @@ Track one active expectation in event-time order. Keep all accepted events in hi
 A later-arriving non-final event with an earlier `occurredAt` does not replace the current
 expectation. An accepted final event still completes the trace.
 
-Log actual status changes, accepted late arrivals, and `ERROR` results. Expiry recovery can
-transition to started, waiting, or completed. An error result has no effect on trace status.
+Log actual status changes, accepted late arrivals, and `ERROR` results. An arrival is logged
+as late when the service receives it at or after the previous deadline. The log timestamp
+does not affect event ordering or acceptance. Expiry recovery can transition to started,
+waiting, or completed. An error result has no effect on trace status.
 
 Use `isFinal` in Java and retain the assessment's JSON field `finalEvent`. Default an
 omitted `finalEvent` to false. A missing next expectation leaves the
@@ -140,13 +142,13 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | TTL-4 | Unit | GET finds a completed trace whose former deadline has passed | Return `COMPLETED` without an expiry write. |
 | TTL-5 | PostgreSQL | POST replaces a wait after GET reads its deadline and before GET writes expiry | The expiry update affects zero rows. GET re-reads the trace and the new wait remains intact. |
 | DONE-1 | PostgreSQL, Hurl | POST to a completed trace, then GET it | POST returns HTTP 409. Status and event count stay unchanged. |
-| NEXT-1 | Unit, Hurl extension | The expected event arrives on time and names a successor | Stay waiting with the new name and deadline. |
-| NEXT-2 | Unit, Hurl extension | A later non-final event has no successor | Clear the named wait and return `STARTED`. Keep a deadline if the event supplies TTL. |
+| NEXT-1 | Hurl | The expected event arrives on time and names a successor | Stay waiting with the new name and deadline. |
+| NEXT-2 | Hurl | A later non-final event has no successor | Clear the named wait and return `STARTED`. Keep a deadline if the event supplies TTL. |
 | NEXT-3 | Hurl | An unexpected event on a non-expired trace supplies a successor | Accept it and replace the active expectation. |
-| LATE-1 | Unit, Hurl | The matching event arrives after expiry and supplies a successor | Accept it and return `WAITING_OTHER_EVENT` with the new deadline. |
-| LATE-2 | Unit, Hurl extension | An unexpected event arrives after expiry with no successor | Accept it and return `STARTED`. |
-| LATE-3 | Unit, Hurl extension | A final event arrives after expiry | Accept it and return `COMPLETED`. |
-| ORDER-1 | Unit, Hurl | A later-arriving non-final event has an earlier `occurredAt` | Count the event. Preserve the expectation and deadline from the newer occurrence. |
+| LATE-1 | PostgreSQL, Hurl | The matching event arrives after expiry and supplies a successor | Accept it and return `WAITING_OTHER_EVENT` with the new deadline. |
+| LATE-2 | PostgreSQL, Hurl | An unexpected event arrives after expiry with no successor | Accept it and return `STARTED`. |
+| LATE-3 | PostgreSQL, Hurl | A final event arrives after expiry | Accept it and return `COMPLETED`. |
+| ORDER-1 | PostgreSQL, Hurl | A later-arriving non-final event has an earlier `occurredAt` | Count the event. Preserve the expectation and deadline from the newer occurrence. |
 | ORDER-2 | PostgreSQL, Hurl | Two events share `occurredAt` and external `eventId` but set different expectations | Store both. Use the expectation from the greater generated row ID. |
 | REPEAT-1 | Hurl | Submit identical event JSON twice to a non-completed trace | Accept both. The event count grows by two. |
 
@@ -177,7 +179,7 @@ hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/e
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
 unknown trace. POST returns HTTP 201 after saving the event, HTTP 400 for invalid input,
 or HTTP 409 if the trace is completed.
-POST creates a missing trace, applies its first wait, or completes it for a final event.
+POST creates a missing trace, applies the latest event's wait, or completes it for a final event.
 GET persists expiry when it observes a passed deadline. Use the Windows Hurl command for the
 lifecycle and expiry tests with fresh trace IDs per run.
 

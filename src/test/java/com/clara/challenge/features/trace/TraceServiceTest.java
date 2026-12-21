@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class TraceServiceTest {
 
@@ -30,7 +31,7 @@ class TraceServiceTest {
     @ValueSource(strings = "APPROVED")
     void getTrace_WhenDeadlineEqualsNow_ReturnsExpiredStatus(String nextEventName) {
         var trace = new Trace(TRACE_ID, TraceStatus.STARTED);
-        trace.initializeExpectation(nextEventName, NOW);
+        trace.updateExpectation(nextEventName, NOW);
         var expired = new Trace(TRACE_ID, TraceStatus.TTL_EXPIRED_FOR_EVENT);
         when(repository.findByTraceId(TRACE_ID)).thenReturn(Optional.of(trace), Optional.of(expired));
         when(repository.expireIfCurrent(trace.getId(), trace.getVersion(), trace.getStatus(),
@@ -51,7 +52,7 @@ class TraceServiceTest {
     })
     void getTrace_WhenExpiryDoesNotApply_ReturnsStoredStatus(TraceStatus status, Instant deadline) {
         var trace = new Trace(TRACE_ID, status);
-        trace.initializeExpectation(null, deadline);
+        ReflectionTestUtils.setField(trace, "nextExpectedBefore", deadline);
         when(repository.findByTraceId(TRACE_ID)).thenReturn(Optional.of(trace), Optional.empty());
 
         var result = service.getTrace(TRACE_ID)
@@ -63,10 +64,10 @@ class TraceServiceTest {
     @Test
     void getTrace_WhenConcurrentUpdateWins_ReturnsNewDeadline() {
         var previous = new Trace(TRACE_ID, TraceStatus.STARTED);
-        previous.initializeExpectation("APPROVED", NOW.minusSeconds(1));
+        previous.updateExpectation("APPROVED", NOW.minusSeconds(1));
         var current = new Trace(TRACE_ID, TraceStatus.STARTED);
         var newDeadline = NOW.plusSeconds(30);
-        current.initializeExpectation("CONFIRMED", newDeadline);
+        current.updateExpectation("CONFIRMED", newDeadline);
         when(repository.findByTraceId(TRACE_ID)).thenReturn(Optional.of(previous), Optional.of(current));
 
         var result = service.getTrace(TRACE_ID)

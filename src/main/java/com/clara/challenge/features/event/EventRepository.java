@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
 
+    Optional<Event> findFirstByTraceIdOrderByOccurredAtDescIdDesc(String traceId);
+
     @Modifying
     @Query(value = """
             INSERT INTO clarops_challenge_schema.traces (trace_id, status)

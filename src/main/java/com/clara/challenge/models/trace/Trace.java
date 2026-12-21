@@ -59,12 +59,11 @@ public class Trace {
         this.status = status;
     }
 
-    public void initializeExpectation(String eventName, Instant deadline) {
+    public void updateExpectation(String eventName, Instant deadline) {
+        var isNamedWait = eventName != null && deadline != null;
+        nextExpectedEvent = isNamedWait ? eventName : null;
         nextExpectedBefore = deadline;
-        if (eventName != null && deadline != null) {
-            nextExpectedEvent = eventName;
-            status = TraceStatus.WAITING_OTHER_EVENT;
-        }
+        status = isNamedWait ? TraceStatus.WAITING_OTHER_EVENT : TraceStatus.STARTED;
     }
 
     public void complete() {
