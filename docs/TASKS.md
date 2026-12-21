@@ -60,6 +60,11 @@ expectations as the endpoints gain behavior.
 11. **Add the reviewer index.** Link the solution notes, development tasks, AI usage,
     prompt summaries, and testing guidance from the top of the root README. Preserve
     the original assessment text. Verify that each link resolves.
+12. **Validate event input and match the specified routes.** Check optional expectation
+    names, whole non-negative TTL values, and whether the event timestamp and computed
+    deadline are representable. Cover accepted and rejected values for each modified
+    field. Remove the starter's global `/api` prefix and verify POST, GET, and health
+    use the root paths.
 
 See the [test matrix](README.md#test-matrix) for expected results. Refine the open lifecycle
 rules before implementing the affected slices.

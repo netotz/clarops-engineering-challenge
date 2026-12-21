@@ -52,6 +52,8 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Implemented later-event transitions and drafted PostgreSQL and Hurl cases for recovery,
   event-time ordering, and repeated submissions.
 - Reviewed the first ten slices against the assessment and added a reviewer index to the root README.
+- Added HTTP input validation, tests for accepted and rejected field values, and verified route
+  coverage after removing the starter prefix. Researched CLI workflow setup.
 
 ## Accepted suggestions
 

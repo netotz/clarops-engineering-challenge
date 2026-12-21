@@ -46,7 +46,7 @@ The template matches the starter's datasource settings. If you change the databa
 In a second PowerShell window, run:
 
 ```powershell
-curl.exe -i --fail-with-body http://localhost:8080/api/health
+curl.exe -i --fail-with-body http://localhost:8080/health
 ```
 
 Expect HTTP 200 and the body `clarops sr engineer challenge`. The endpoint reads the seeded
@@ -71,7 +71,7 @@ second PowerShell window at the repository root:
 
     $runId = [guid]::NewGuid().ToString('N')
     $now = [DateTimeOffset]::UtcNow
-    hurl --test --variable base_url=http://localhost:8080/api --variable "run_id=$runId" --variable "occurred_at=$($now.AddSeconds(-1).ToString('o'))" --variable "final_occurred_at=$($now.ToString('o'))" --variable "expired_occurred_at=$($now.AddMinutes(-1).ToString('o'))" hurl/trace.hurl hurl/event-ingestion.hurl hurl/trace-lifecycle.hurl hurl/trace-expiry.hurl hurl/trace-advancement.hurl
+    hurl --test --variable base_url=http://localhost:8080 --variable "run_id=$runId" --variable "occurred_at=$($now.AddSeconds(-1).ToString('o'))" --variable "final_occurred_at=$($now.ToString('o'))" --variable "expired_occurred_at=$($now.AddMinutes(-1).ToString('o'))" hurl/trace.hurl hurl/event-ingestion.hurl hurl/trace-lifecycle.hurl hurl/trace-expiry.hurl hurl/trace-advancement.hurl
 }
 ```
 

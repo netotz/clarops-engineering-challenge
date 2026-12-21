@@ -19,5 +19,6 @@
 - Reject events on completed traces and verify that the stored trace and event count stay unchanged. Name the boolean service action `tryReceiveEvent`.
 - Advance non-completed traces on later events. Test recovery, ordering, and repeated IDs.
 - Review the first ten slices for submission risks and add a root README index for the assessment and AI records.
+- Validate event inputs, verify the root endpoint paths, and check whether CI can be added from Git.
 - Provide one PowerShell block for Hurl. Prefer Java `var` for locals, reset the local database when the schema changes, and review unit test overlap.
 

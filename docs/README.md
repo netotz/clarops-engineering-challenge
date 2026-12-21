@@ -86,12 +86,15 @@ omitted `finalEvent` to false. A missing next expectation leaves the
 trace open. Use event names for tracing. Keep `result` in the contract and defer any effect
 it may have on transitions.
 
-### Open decisions
+### Input validation
 
-Resolve the starter's `/api` prefix against the specified routes.
-
-- A missing TTL provides no expiry deadline. Confirm whether an expectation without a TTL
-  enters `WAITING_OTHER_EVENT` indefinitely. The assessment describes the timed wait case.
+- Require non-blank IDs and event name, a supported result, and `occurredAt`. The timestamp
+  and computed deadline must fall within ISO years 0001–9999 so they can round-trip as
+  four-digit-year timestamps.
+- A supplied TTL must be a non-negative integer. Zero expires at `occurredAt`. A TTL
+  without a named expectation still sets a deadline for any next event.
+- A supplied next expectation cannot be blank. Without a TTL, it does not set a timed
+  wait and the trace remains open as `STARTED`. Invalid requests return HTTP 400.
 
 - Omit event metadata from the MVP to focus on trace tracking. Use JSON if flexible metadata
   is added later.
@@ -152,8 +155,8 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | ORDER-2 | PostgreSQL, Hurl | Two events share `occurredAt` and external `eventId` but set different expectations | Store both. Use the expectation from the greater generated row ID. |
 | REPEAT-1 | Hurl | Submit identical event JSON twice to a non-completed trace | Accept both. The event count grows by two. |
 
-Add a case for a named expectation without a TTL once its outcome is decided. Keep Hurl
-assertions on public responses.
+HTTP validation tests cover accepted and rejected values for the timestamp, TTL, and
+expectation name. Keep Hurl assertions on public responses.
 
 ## Run and validate
 
@@ -173,7 +176,7 @@ With the service running, seed the test trace and run the HTTP checks from the r
 See the [Windows Hurl instructions](../WINDOWS_SETUP.md#run-hurl-manually) for the fixture command.
 
 ```text
-hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
+hurl --test --variable base_url=http://localhost:8080 hurl/trace.hurl hurl/event-ingestion.hurl
 ```
 
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an

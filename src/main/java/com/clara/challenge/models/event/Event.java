@@ -11,8 +11,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.time.Duration;
 import java.time.Instant;
 import lombok.Getter;
 
@@ -20,6 +24,9 @@ import lombok.Getter;
 @Entity
 @Table(schema = "clarops_challenge_schema", name = "events")
 public class Event {
+
+    private static final Instant EARLIEST_TIMESTAMP = Instant.parse("0001-01-01T00:00:00Z");
+    private static final Instant LATEST_TIMESTAMP = Instant.parse("9999-12-31T23:59:59.999999Z");
 
     @Id
     @JsonIgnore
@@ -48,9 +55,11 @@ public class Event {
     private Instant occurredAt;
 
     @Column(name = "next_expected_event")
+    @Pattern(regexp = "(?sU).*\\S.*", message = "must contain a non-whitespace character")
     private String nextExpectedEvent;
 
     @Column(name = "next_event_ttl_seconds")
+    @PositiveOrZero
     private Long nextEventTtlSeconds;
 
     @Column(name = "is_final", nullable = false)
@@ -81,5 +90,24 @@ public class Event {
     @JsonProperty("finalEvent")
     public boolean isFinal() {
         return isFinal;
+    }
+
+    @JsonIgnore
+    @AssertTrue(message = "occurredAt must be between years 0001 and 9999")
+    public boolean isOccurredAtInRange() {
+        return occurredAt == null
+                || (!occurredAt.isBefore(EARLIEST_TIMESTAMP) && !occurredAt.isAfter(LATEST_TIMESTAMP));
+    }
+
+    @JsonIgnore
+    @AssertTrue(message = "occurredAt plus TTL must not exceed year 9999")
+    public boolean isDeadlineInRange() {
+        if (occurredAt == null || !isOccurredAtInRange() || nextEventTtlSeconds == null) {
+            return true;
+        }
+
+        var secondsRemaining = Duration.between(occurredAt, LATEST_TIMESTAMP).getSeconds();
+
+        return nextEventTtlSeconds <= secondsRemaining;
     }
 }

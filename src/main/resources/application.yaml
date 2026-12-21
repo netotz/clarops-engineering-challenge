@@ -1,7 +1,3 @@
-server:
-  servlet:
-    context-path: /api
-
 logging:
   file:
     name: logs/clarops.log
@@ -9,6 +5,9 @@ logging:
 spring:
   application:
     name: clarops-sr-engineer-challenge
+  jackson:
+    deserialization:
+      accept-float-as-int: false
   docker:
     compose:
       enabled: true
