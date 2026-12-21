@@ -4,17 +4,19 @@ Keep the project runnable and the current tests passing after each slice. Replac
 expectations as the endpoints gain behavior.
 
 1. **GET route scaffold.** Add `GET /traces/{traceId}/status` with an empty HTTP 200.
-   Add a Hurl smoke test for the route.
+   Configure Spring Boot to write plain-text logs to a local file. Log the GET request with
+   its trace ID. Add a Hurl smoke test and check that the message reaches the file.
 2. **POST route scaffold.** Add `POST /events` with HTTP 501 while ingestion is unimplemented.
-   Add a Hurl smoke test that sends example event JSON and checks the response.
+   Log the POST request and its scaffold response. Add a Hurl smoke test that sends example
+   event JSON and checks the response.
 3. **Trace model and GET response.** Define a Java `record` with the seven trace response fields
    in the assessment notes. Wire GET to return a trace status from an in-memory stub. Add a
    unit test that supplies a fake trace and checks the returned status. Update the Hurl test
    to assert the status in the response.
-4. **Event model and POST input.** Define a Java `record` for the event contract without
-   metadata. Wire POST to deserialize the request into that record. Add a focused unit test
-   for request handling and update the Hurl test to exercise the typed input. Persistence
-   remains a later slice.
+4. **Event model and POST input.** Define a Java `record` for the event contract with
+   `isFinal` and without metadata. Wire POST to deserialize the request into that record.
+   Add a focused unit test for request handling and update the Hurl test to exercise the
+   typed input. Persistence remains a later slice.
 
 5. **Database schema and ORM mappings.** Add trace and event tables to
    `docker/init-scripts/db/01-init-schema.sql`. Map ordinary Java `@Entity` classes with
@@ -23,8 +25,35 @@ expectations as the endpoints gain behavior.
    is implemented. Verify the schema and mappings against PostgreSQL.
 6. **Service layer and persistence.** Wire the controllers to a service. The GET method
    looks up a trace by ID and maps it to the response record. The POST method maps the
-   request record to an event entity and saves it. Use Spring Data `JpaRepository` interfaces
-   as in the starter's health feature. Test GET with a seeded trace and verify POST persists
-   an event. Update the Hurl checks to match the implemented HTTP responses.
+   request record to an event entity and saves it. Log trace lookup and event persistence
+   outcomes in the service, including accepted `ERROR` results. Use Spring Data
+   `JpaRepository` interfaces as in the starter's health feature. Add or extend one Hurl
+   scenario on a seeded trace.
+   POST an event for its `traceId`, then GET that trace and assert its ID and an observable
+   write effect such as an increased `eventsReceived` count. If GET does not expose the write
+   in this slice, verify the event row with one focused PostgreSQL integration check.
+7. **Find or create a trace and update its status.** Add an internal service method that finds or creates
+   the trace by its required external `traceId`. Use a database-generated numeric primary key
+   and a unique external `traceId`. Initialize new traces to `STARTED`. For every event,
+   evaluate status changes after finding or creating the trace. Mark it `COMPLETED` when
+   `isFinal` is true. A first non-final event with a next expectation moves the trace to
+   `WAITING_OTHER_EVENT` in the same transaction. A first non-final event with no next
+   expectation leaves it `STARTED`. Log trace creation and actual status changes. Test
+   those outcomes and completion of an existing trace.
+8. **Expire waiting traces on read.** After lookup, return `COMPLETED` and
+   `TTL_EXPIRED_FOR_EVENT` unchanged. Evaluate TTL only for a waiting trace. Read the latest
+   event by `occurredAt` and add its TTL to that timestamp. Persist and log the
+   actual expiry transition before responding. Test with controlled time, including an event
+   delayed past its deadline, and verify the public status with Hurl.
+9. **Protect completed traces.** Reject POST to a completed trace before writing an event
+   or changing trace state. Log the rejection. Draft response: HTTP 409. Add one POST-to-GET
+   check showing the rejection and unchanged trace.
+10. **Advance traces on subsequent events.** Accept matching and unexpected events on
+    non-completed traces, including after expiry. A final event completes the trace. A
+    non-final event updates the active wait only if it is latest by `occurredAt`. If it
+    has no next expectation, clear the wait and set `STARTED`. Log actual status changes,
+    including expiry recovery, and accepted late
+    arrivals. Store each accepted submission, including repeated IDs. Extend tests for clearing
+    a wait, matching and unexpected arrivals, late arrivals, and repeated IDs.
 
-Defer trace creation from events, state transitions, and TTL until the tracing behavior is clarified.
+Refine the open lifecycle rules in the assessment notes before implementing the affected slices.

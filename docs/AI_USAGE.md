@@ -20,6 +20,13 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Checked the starter ORM and documented schema and service slices using Spring Data JPA.
 - Organized the candidate's trace lifecycle decisions and adapted Microsoft guidance into a minimal-testing skill.
 - Recorded the candidate's decision to combine trace creation with status updates and use `isFinal`.
+- Organized the candidate's permissive ingestion policy and highlighted duplicate and no-successor cases for review.
+- Replaced the AI suggestion to acknowledge retries as no-ops with the candidate's decision
+  to store each accepted submission. Documented the remaining status and optional-TTL questions.
+- Recorded the candidate's `STARTED` transition and TTL clock decisions. Compared console,
+  file, and PostgreSQL logging.
+- Incorporated the candidate's decision to use local Spring Boot file logging in the relevant slices.
+- Corrected an AI-introduced arrival-order assumption after the candidate confirmed that the latest event is selected by `occurredAt`.
 
 ## Accepted suggestions
 
