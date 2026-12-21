@@ -7,6 +7,13 @@
 - User knows C# and is new to Java syntax. When explaining Java code, use short C# analogies where Java syntax
   or semantics differ.
 
+## Organize code by feature
+
+- Keep each watchdog feature's controller, service, and feature-specific repository together
+  under `features/<feature>`. Mirror feature packages in tests.
+- Keep shared domain and persistence models under `models/<model>`. Avoid dependencies
+  between feature packages when both can work with a shared model.
+
 ## Implement one slice at a time
 
 - Start each slice only when the user explicitly asks. Wait for that request after finishing
