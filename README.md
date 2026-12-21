@@ -4,7 +4,8 @@
 
 Solution notes and AI tracking are maintained in `docs/`, except for `AGENTS.md`:
 
-- [`AGENTS.md`](docs/AGENTS.md) (root directory)
+- [`AGENTS.md`](AGENTS.md) (root directory)
+- [Local setup and testing](docs/SETUP.md)
 - [Solution notes and verification](docs/README.md)
 - [Development tasks](docs/TASKS.md)
 - [AI usage](docs/AI_USAGE.md)

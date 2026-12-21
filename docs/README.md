@@ -160,31 +160,14 @@ expectation name. Keep Hurl assertions on public responses.
 
 ## Run and validate
 
-Reset the disposable local PostgreSQL volume after changes to the schema. Stop Spring Boot
-first. From the repository root, run:
-
-```powershell
-docker compose --env-file docker/.env -f docker/docker-compose.yml down -v
-docker compose --env-file docker/.env -f docker/docker-compose.yml up -d --wait
-```
-
-`down -v` deletes local database rows. Startup recreates the schema and seeds the health row.
-Run `mvn test` after PostgreSQL is healthy. The Hurl command seeds the smoke trace separately.
-
-See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
-With the service running, seed the test trace and run the HTTP checks from the repository root.
-See the [Windows Hurl instructions](../WINDOWS_SETUP.md#run-hurl-manually) for the fixture command.
-
-```text
-hurl --test --variable base_url=http://localhost:8080 hurl/trace.hurl hurl/event-ingestion.hurl
-```
+See the [local setup and test guide](SETUP.md) for startup, Maven tests, the full Hurl suite,
+and schema resets. PowerShell commands are in the [Windows guide](../WINDOWS_SETUP.md).
 
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
 unknown trace. POST returns HTTP 201 after saving the event, HTTP 400 for invalid input,
 or HTTP 409 if the trace is completed.
 POST creates a missing trace, applies the latest event's wait, or completes it for a final event.
-GET persists expiry when it observes a passed deadline. Use the Windows Hurl command for the
-lifecycle and expiry tests with fresh trace IDs per run.
+GET persists expiry when it observes a passed deadline.
 
 [GitHub Actions CI](../.github/workflows/ci.yml) runs Maven on JDK 21 and the full Hurl
 suite on push and pull request. Each run initializes a fresh PostgreSQL service from the

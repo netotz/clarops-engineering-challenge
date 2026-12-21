@@ -68,6 +68,8 @@ expectations as the endpoints gain behavior.
 13. **Automate verification in GitHub Actions.** Provision PostgreSQL on the runner, apply
     the schema and Hurl fixtures, run Maven tests on JDK 21, start Spring Boot, and run
     every Hurl scenario against the live service on pushes and pull requests.
+14. **Document local setup and testing.** Add a guide for starting PostgreSQL and Spring Boot,
+    running Maven tests, and running the full Hurl suite. Link it from the root index.
 
 See the [test matrix](README.md#test-matrix) for expected results. Refine the open lifecycle
 rules before implementing the affected slices.

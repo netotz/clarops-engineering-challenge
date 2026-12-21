@@ -55,6 +55,7 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Added HTTP input validation, tests for accepted and rejected field values, and verified route
   coverage after removing the starter prefix. Researched CLI workflow setup.
 - Added the GitHub Actions workflow for the Maven and Hurl test suites.
+- Compared the starter infrastructure with the current project and documented local startup and testing.
 
 ## Accepted suggestions
 

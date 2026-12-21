@@ -21,5 +21,6 @@
 - Review the first ten slices for submission risks and add a root README index for the assessment and AI records.
 - Validate event inputs, verify the root endpoint paths, and check whether CI can be added from Git.
 - Automate PostgreSQL setup, JDK 21 Maven tests, Spring Boot startup, and all Hurl scenarios in GitHub Actions.
+- Document platform-neutral local startup and Maven and Hurl verification. Link the guide from the root index.
 - Provide one PowerShell block for Hurl. Prefer Java `var` for locals, reset the local database when the schema changes, and review unit test overlap.
 
