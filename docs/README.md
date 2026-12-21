@@ -6,7 +6,7 @@ Build a distributed event watchdog on the Spring Boot and PostgreSQL starter. Bu
 
 - `POST /events` receives events by `traceId`. Required fields are `eventId`, `traceId`,
   `eventName`, `result` (`SUCCESS` or `ERROR`), and `occurredAt`. An event may specify
-  `nextExpectedEvent` and `nextEventTtlSeconds`, set `finalEvent`, or carry `metadata`.
+  `nextExpectedEvent` and `nextEventTtlSeconds`, set `isFinal`, or carry `metadata`.
 - `GET /traces/{traceId}/status` returns `STARTED`, `WAITING_OTHER_EVENT`,
   `TTL_EXPIRED_FOR_EVENT`, or `COMPLETED`. A matching event advances the flow. A final event
   completes it even with an `ERROR` result. TTL can be evaluated when status is read.
@@ -25,9 +25,32 @@ Build a distributed event watchdog on the Spring Boot and PostgreSQL starter. Bu
 
 ## Assumptions, decisions, and trade-offs
 
-Pending decisions include the TTL clock, duplicate and unexpected events, late arrivals,
-post-completion behavior, unknown traces, and state consistency. Resolve the starter's
-`/api` prefix against the specified routes.
+### Trace lifecycle draft
+
+Use **trace status** throughout. POST requires the caller's `traceId`. The trace table has a
+database-generated numeric primary key and a unique external `traceId`. Trace creation is an
+internal service operation.
+
+| Scenario | Status after processing |
+| --- | --- |
+| First non-final event without a next expectation | `STARTED` |
+| First non-final event with a next expectation | Initialize to `STARTED`, then set `WAITING_OTHER_EVENT` within the same ingestion transaction |
+| Event with `isFinal = true`, whether the trace is new or existing | `COMPLETED` |
+| GET finds an expired waiting trace | Persist and return `TTL_EXPIRED_FOR_EVENT` |
+
+`nextEventTtlSeconds` is the time window for the next expected event. Evaluate expiry on GET,
+using the latest event by descending `occurredAt`. Index events by trace key and timestamp for
+that lookup. Keep completed traces out of expiry evaluation.
+
+Keep the boolean and name it `isFinal` in the planned API. The assessment example uses
+`finalEvent`. A null next expectation can still leave a trace `STARTED`. Use event names for
+tracing. Keep `result` in the contract and defer any effect it may have on transitions.
+
+### Open decisions
+
+TTL clock origin and boundary, equal timestamps, duplicate and out-of-order events, expected
+and unexpected arrivals on existing traces, late arrivals, post-completion behavior, unknown
+traces, and concurrency. Resolve the starter's `/api` prefix against the specified routes.
 
 - Omit event metadata from the MVP to focus on trace tracking. Use JSON if flexible metadata
   is added later.

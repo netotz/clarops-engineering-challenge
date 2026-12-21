@@ -18,6 +18,8 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Condensed the assessment into a working reference and grouped prompt summaries by topic.
 - Drafted runnable development slices from the candidate's plan and recorded the metadata decision.
 - Checked the starter ORM and documented schema and service slices using Spring Data JPA.
+- Organized the candidate's trace lifecycle decisions and adapted Microsoft guidance into a minimal-testing skill.
+- Recorded the candidate's decision to combine trace creation with status updates and use `isFinal`.
 
 ## Accepted suggestions
 
