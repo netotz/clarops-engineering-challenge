@@ -60,13 +60,19 @@ mvn test
 
 ## Run Hurl manually
 
-Keep `mvn spring-boot:run` open. Apply the [current schema](docs/README.md#run-and-validate)
-if needed, then seed the smoke-test trace from the repository root in a second PowerShell
-window. Run the Hurl tests in the same window:
+If the schema changed, [reset the local PostgreSQL volume](docs/README.md#run-and-validate)
+before starting Spring Boot. Keep `mvn spring-boot:run` open, then paste this block into a
+second PowerShell window at the repository root:
 
 ```powershell
-Get-Content -Raw hurl/fixtures/seed-trace.sql | docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T challenge-postgresql sh -c 'PGPASSWORD="$POSTGRESQL_PASSWORD" psql -h localhost -U "$POSTGRESQL_USERNAME" -d "$POSTGRESQL_DATABASE" -v ON_ERROR_STOP=1'
-hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
+& {
+    Get-Content -Raw hurl/fixtures/seed-trace.sql | docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T challenge-postgresql sh -c 'PGPASSWORD="$POSTGRESQL_PASSWORD" psql -h localhost -U "$POSTGRESQL_USERNAME" -d "$POSTGRESQL_DATABASE" -v ON_ERROR_STOP=1'
+    if ($LASTEXITCODE -ne 0) { throw 'Could not seed the Hurl fixture.' }
+
+    $runId = [guid]::NewGuid().ToString('N')
+    $now = [DateTimeOffset]::UtcNow
+    hurl --test --variable base_url=http://localhost:8080/api --variable "run_id=$runId" --variable "occurred_at=$($now.AddSeconds(-1).ToString('o'))" --variable "final_occurred_at=$($now.ToString('o'))" hurl/trace.hurl hurl/event-ingestion.hurl hurl/trace-lifecycle.hurl
+}
 ```
 
 ## Start or stop PostgreSQL separately

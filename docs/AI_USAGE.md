@@ -43,6 +43,10 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Checked health and feature layout guidance, retained the seeded database check, and grouped
   endpoint code by feature.
 - Wired both watchdog endpoints to persistence and verified the seeded POST-to-GET flow with Hurl.
+- Added transactional trace creation, first-event deadlines, and completion. Drafted unit,
+  PostgreSQL, and Hurl cases for those transitions.
+- Recorded the candidate's decision to reset the disposable development database on schema changes
+  and define the full schema in the initialization script.
 
 ## Accepted suggestions
 

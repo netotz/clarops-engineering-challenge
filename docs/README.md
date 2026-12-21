@@ -131,7 +131,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | DB-2 | Hurl; PostgreSQL if needed | POST an event for a seeded trace, then GET it | Return the existing trace and show the event count growing. If the count is unavailable, verify the event row with a focused database check. |
 | DB-3 | Hurl | GET a trace ID that has no trace row | HTTP 404. |
 | TRACE-1 | Unit, Hurl | First non-final event has no next expectation or TTL | Create the trace. GET returns `STARTED` with no deadline. |
-| TRACE-2 | Unit, Hurl | First non-final event defines an expectation and TTL | GET returns `WAITING_OTHER_EVENT` with the expected name and deadline. |
+| TRACE-2 | Unit, PostgreSQL, Hurl | First non-final event defines an expectation and TTL | GET returns `WAITING_OTHER_EVENT` with the expected name and deadline. |
 | TRACE-3 | Unit | First event is final | Create the trace as `COMPLETED`. |
 | TRACE-4 | Unit, Hurl | An event for an existing trace is final with `result = ERROR` | Reuse the trace and return `COMPLETED`. Preserve the event result. |
 | TTL-1 | Unit, Hurl | The named event does not arrive within TTL | GET returns waiting before the deadline and persists expiry after it. A repeated GET returns the stored expiry. |
@@ -155,12 +155,16 @@ without a TTL once their outcomes are decided. Keep Hurl assertions on public re
 
 ## Run and validate
 
-For an existing development Docker volume, apply the updated initialization script before
-running `mvn test`. With PostgreSQL already running, use this command from the repository root:
+Reset the disposable local PostgreSQL volume after changes to the schema. Stop Spring Boot
+first. From the repository root, run:
 
 ```powershell
-docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T challenge-postgresql sh -c 'PGPASSWORD="$POSTGRESQL_PASSWORD" psql -h localhost -U "$POSTGRESQL_USERNAME" -d "$POSTGRESQL_DATABASE" -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-init-schema.sql'
+docker compose --env-file docker/.env -f docker/docker-compose.yml down -v
+docker compose --env-file docker/.env -f docker/docker-compose.yml up -d --wait
 ```
+
+`down -v` deletes local database rows. Startup recreates the schema and seeds the health row.
+Run `mvn test` after PostgreSQL is healthy. The Hurl command seeds the smoke trace separately.
 
 See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
 With the service running, seed the test trace and run the HTTP checks from the repository root.
@@ -172,5 +176,6 @@ hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/e
 
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
 unknown trace. POST returns HTTP 201 after saving the event, or HTTP 400 for invalid input.
-Creating traces from events and updating status are later slices.
+POST creates a missing trace, applies its first wait, or completes it for a final event.
+Use the Windows Hurl command for the lifecycle test with fresh trace IDs per run.
 

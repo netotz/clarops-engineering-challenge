@@ -42,10 +42,10 @@ public class Trace {
     @Transient
     private String lastEventResult;
 
-    @Transient
+    @Column(name = "next_expected_event")
     private String nextExpectedEvent;
 
-    @Transient
+    @Column(name = "next_expected_before")
     private Instant nextExpectedBefore;
 
     @Transient
@@ -57,5 +57,24 @@ public class Trace {
     public Trace(String traceId, TraceStatus status) {
         this.traceId = traceId;
         this.status = status;
+    }
+
+    public void initializeExpectation(String eventName, Instant deadline) {
+        nextExpectedBefore = deadline;
+        if (eventName != null && deadline != null) {
+            nextExpectedEvent = eventName;
+            status = TraceStatus.WAITING_OTHER_EVENT;
+        }
+    }
+
+    public void complete() {
+        status = TraceStatus.COMPLETED;
+        nextExpectedEvent = null;
+        nextExpectedBefore = null;
+    }
+
+    public void describeLastEvent(String eventName, String eventResult) {
+        lastEventName = eventName;
+        lastEventResult = eventResult;
     }
 }

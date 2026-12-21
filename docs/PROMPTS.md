@@ -14,4 +14,6 @@
 - Add PostgreSQL tables and shared API/JPA models. Check whether records can be entities and explain the test for repeated event IDs.
 - Split shared models by event and trace, assess the starter health check, and organize controllers and services by feature.
 - Wire GET and POST through services to PostgreSQL. Keep the repositories and event count, and verify the POST-to-GET flow with Hurl.
+- Implement trace creation, initial waiting, and completion in slice 7.
+- Provide one PowerShell block for Hurl. Prefer Java `var` for locals, reset the local database when the schema changes, and review unit test overlap.
 

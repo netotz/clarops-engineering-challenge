@@ -30,8 +30,27 @@ class TraceIngestionTest {
     private EntityManager entityManager;
 
     @Test
+    void receiveEvent_WhenTraceIsNew_StoresWaitingStatusAndEventTimeDeadline() {
+        var traceId = UUID.randomUUID().toString();
+        var occurredAt = Instant.parse("2026-06-15T10:00:00Z");
+        var event = new Event("test-event", traceId, "RECEIVED", EventResult.SUCCESS,
+                occurredAt, "APPROVED", 30L, false);
+
+        eventService.receiveEvent(event);
+        entityManager.flush();
+        entityManager.clear();
+        var trace = traceService.getTrace(traceId)
+                .orElseThrow();
+
+        assertEquals(TraceStatus.WAITING_OTHER_EVENT, trace.getStatus());
+        assertEquals("APPROVED", trace.getNextExpectedEvent());
+        assertEquals(occurredAt.plusSeconds(30), trace.getNextExpectedBefore());
+        assertEquals(1, trace.getEventsReceived());
+    }
+
+    @Test
     void receiveEvent_WhenTraceExists_ExposesPersistedEventCount() {
-        String traceId = UUID.randomUUID().toString();
+        var traceId = UUID.randomUUID().toString();
         entityManager.persist(new Trace(traceId, TraceStatus.STARTED));
         var event = new Event("test-event", traceId, "RECEIVED", EventResult.ERROR,
                 Instant.parse("2026-06-15T10:00:00Z"), null, null, false);
@@ -39,7 +58,7 @@ class TraceIngestionTest {
         eventService.receiveEvent(event);
         entityManager.flush();
         entityManager.clear();
-        Trace trace = traceService.getTrace(traceId)
+        var trace = traceService.getTrace(traceId)
                 .orElseThrow();
 
         assertEquals(1, trace.getEventsReceived());

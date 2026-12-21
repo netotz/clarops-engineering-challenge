@@ -18,7 +18,7 @@ public class TraceService {
 
     @Transactional(readOnly = true)
     public Optional<Trace> getTrace(String traceId) {
-        Optional<Trace> result = traceRepository
+        var result = traceRepository
                 .findByTraceId(traceId);
 
         if (result.isEmpty()) {
@@ -27,8 +27,17 @@ public class TraceService {
             return result;
         }
 
-        Trace trace = result.get();
-        trace.setEventsReceived(traceRepository.countEventsByTraceId(traceId));
+        var trace = result.get();
+        trace
+                .setEventsReceived(traceRepository
+                        .countEventsByTraceId(traceId));
+
+        traceRepository
+                .findLatestEvent(traceId)
+                .ifPresent(event -> trace
+                        .describeLastEvent(
+                                event.getEventName(),
+                                event.getResult().name()));
 
         LOGGER.info("Read trace status for traceId={} status={}", traceId, trace.getStatus());
 

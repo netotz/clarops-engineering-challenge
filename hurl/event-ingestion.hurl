@@ -10,8 +10,7 @@ Content-Type: application/json
   "traceId": "smoke-trace",
   "eventName": "RECEIVED",
   "result": "SUCCESS",
-  "occurredAt": "2026-06-15T10:00:00Z",
-  "finalEvent": true
+  "occurredAt": "2026-06-15T10:00:00Z"
 }
 HTTP 201
 
