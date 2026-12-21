@@ -31,6 +31,9 @@ post-completion behavior, unknown traces, and state consistency. Resolve the sta
 
 - Omit event metadata from the MVP to focus on trace tracking. Use JSON if flexible metadata
   is added later.
+- Use the existing Spring Data JPA and Hibernate stack for persistence. Keep SQL as the schema
+  source and map API records to JPA entities. Controllers call services, which use Spring Data
+  repository interfaces directly for database access.
 - Start the trace response model with the assessment example fields: `traceId`, `status`,
   `lastEventName`, `lastEventResult`, `nextExpectedEvent`, `nextExpectedBefore`, and
   `eventsReceived`.

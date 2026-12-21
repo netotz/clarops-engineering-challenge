@@ -17,6 +17,7 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Drafted repository guidance for keeping the assessment records current during Codex work.
 - Condensed the assessment into a working reference and grouped prompt summaries by topic.
 - Drafted runnable development slices from the candidate's plan and recorded the metadata decision.
+- Checked the starter ORM and documented schema and service slices using Spring Data JPA.
 
 ## Accepted suggestions
 

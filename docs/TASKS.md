@@ -16,6 +16,15 @@ expectations as the endpoints gain behavior.
    for request handling and update the Hurl test to exercise the typed input. Persistence
    remains a later slice.
 
-Later slices to refine include PostgreSQL schema and initialization DDL, persistent ingestion
-and trace lookup, and state transitions with TTL. Complete the required unit and Hurl coverage
-as those behaviors land.
+5. **Database schema and ORM mappings.** Add trace and event tables to
+   `docker/init-scripts/db/01-init-schema.sql`. Map ordinary Java `@Entity` classes with
+   Jakarta Persistence and Hibernate. Keep the records from slices 3 and 4 as API contracts.
+   Define keys and constraints so the next slice can insert an event before trace creation
+   is implemented. Verify the schema and mappings against PostgreSQL.
+6. **Service layer and persistence.** Wire the controllers to a service. The GET method
+   looks up a trace by ID and maps it to the response record. The POST method maps the
+   request record to an event entity and saves it. Use Spring Data `JpaRepository` interfaces
+   as in the starter's health feature. Test GET with a seeded trace and verify POST persists
+   an event. Update the Hurl checks to match the implemented HTTP responses.
+
+Defer trace creation from events, state transitions, and TTL until the tracing behavior is clarified.
