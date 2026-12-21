@@ -3,6 +3,7 @@
 - Use [docs/README.md](docs/README.md) for assessment context and decisions. Preserve the
   original `README.md` and `SETUP.md` unless the user requests changes.
 - Keep changes scoped to the user request. Commit only the files the user authorizes.
+- Use the [minimal-testing skill](docs/skills/minimal-testing/SKILL.md) when generating tests.
 - User knows C# and is new to Java syntax. When explaining Java code, use short C# analogies where Java syntax
   or semantics differ.
 
