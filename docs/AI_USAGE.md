@@ -36,6 +36,7 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Implemented the POST scaffold and its Hurl smoke test.
 - Added the trace response record, stub service, and GET controller and Hurl checks for `GET-2`.
 - Applied the candidate's model-only naming convention to the trace types.
+- Added the event input record, request validation, and unit and Hurl checks for `POST-2`.
 
 ## Accepted suggestions
 

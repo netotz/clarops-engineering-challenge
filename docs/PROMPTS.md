@@ -10,4 +10,5 @@
 - Map the agreed behavior to a test matrix and assign the cases to development slices.
 - Run Maven tests and one live Hurl pass after each implementation attempt. Run Spotless only on request and start each new slice only when explicitly requested.
 - Implement the GET and POST scaffolds, then wire GET to a `Trace` record and verify the stub status.
+- Bind and validate POST input with an `Event` record and separate `EventResult` enum. Verify the final flag and scaffold responses.
 

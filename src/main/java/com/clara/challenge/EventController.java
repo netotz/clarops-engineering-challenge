@@ -1,10 +1,13 @@
 package com.clara.challenge;
 
+import com.clara.challenge.event.Event;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -14,8 +17,9 @@ public class EventController {
             .getLogger(EventController.class);
 
     @PostMapping("/events")
-    public ResponseEntity<Void> receiveEvent() {
-        LOGGER.info("Event ingestion requested, returning HTTP 501");
+    public ResponseEntity<Void> receiveEvent(@Valid @RequestBody Event event) {
+        LOGGER.info("Event ingestion requested for traceId={} eventId={}, returning HTTP 501",
+                event.traceId(), event.eventId());
 
         return ResponseEntity
                 .status(HttpStatus.NOT_IMPLEMENTED)

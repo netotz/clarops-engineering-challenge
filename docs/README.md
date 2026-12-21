@@ -113,7 +113,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | GET-1 | Hurl, file check | Call the GET scaffold | Empty HTTP 200. Local log includes the trace ID. |
 | POST-1 | Hurl | Send event JSON to the POST scaffold | HTTP 501. |
 | GET-2 | Unit, Hurl | GET uses a stub trace | Return the stub's trace status. |
-| POST-2 | Unit, Hurl | Send JSON with `finalEvent` set or omitted | Map it to Java `isFinal`, default omission to false, and preserve the scaffold response. |
+| POST-2 | Unit, Hurl | Send JSON with `finalEvent` set or omitted, or omit a required field | Map `finalEvent` to `isFinal`, default omission to false, return 501 for valid input, and return 400 for missing required input. |
 | DB-1 | PostgreSQL | Initialize the schema and save two events with the same external ID | Both mappings work. Rows have distinct generated IDs and the same supplied ID. |
 | DB-2 | Hurl; PostgreSQL if needed | POST an event for a seeded trace, then GET it | Return the existing trace and show the event count growing. If the count is unavailable, verify the event row with a focused database check. |
 | TRACE-1 | Unit, Hurl | First non-final event has no next expectation or TTL | Create the trace. GET returns `STARTED` with no deadline. |
@@ -151,5 +151,6 @@ hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/e
 Expect HTTP 200 with `traceId: "smoke-trace"` and `status: "STARTED"` for
 `GET /api/traces/smoke-trace/status`, plus a matching trace ID entry in `logs/clarops.log`.
 The response is a stub with zero events until the service reads persisted traces.
-Expect HTTP 501 for `POST /api/events` and an ingestion request entry in the same file.
+Expect HTTP 501 and an ingestion request entry for valid `POST /api/events` input, or HTTP 400
+if required event fields are missing.
 
