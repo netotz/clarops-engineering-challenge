@@ -1,0 +1,30 @@
+# AI usage
+
+## Tools used
+
+- OpenAI Codex.
+
+## Prompts
+
+See the [session prompt summaries](PROMPTS.md). Record the exact unit-test standard prompt
+and any prompts used to generate or refine Hurl tests when that work begins.
+
+## Work assisted by AI
+
+- Reviewed the assessment and starter code.
+- Checked prerequisites and verified the starter health endpoint against PostgreSQL.
+- Drafted the Windows setup guide and initialized these assessment notes.
+
+## Accepted suggestions
+
+- Use the database-backed health response to verify application and PostgreSQL connectivity.
+
+## Rejected suggestions and manual corrections
+
+- Keep the original setup guide intact. The candidate directed Codex to move its Windows
+  instructions to a separate file.
+
+## Manual review
+
+- Candidate review of the generated Windows guide and these notes is pending.
+
