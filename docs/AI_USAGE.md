@@ -27,6 +27,8 @@ and any prompts used to generate or refine Hurl tests when that work begins.
   file, and PostgreSQL logging.
 - Incorporated the candidate's decision to use local Spring Boot file logging in the relevant slices.
 - Corrected an AI-introduced arrival-order assumption after the candidate confirmed that the latest event is selected by `occurredAt`.
+- Documented the generated event row ID, tie-break rule, and TTL without a named expectation. Checked the assessment's `finalEvent` JSON contract.
+- Recorded the candidate's choice to guard expiry with a conditional PostgreSQL update.
 
 ## Accepted suggestions
 

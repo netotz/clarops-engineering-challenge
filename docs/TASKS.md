@@ -13,14 +13,17 @@ expectations as the endpoints gain behavior.
    in the assessment notes. Wire GET to return a trace status from an in-memory stub. Add a
    unit test that supplies a fake trace and checks the returned status. Update the Hurl test
    to assert the status in the response.
-4. **Event model and POST input.** Define a Java `record` for the event contract with
-   `isFinal` and without metadata. Wire POST to deserialize the request into that record.
-   Add a focused unit test for request handling and update the Hurl test to exercise the
-   typed input. Persistence remains a later slice.
+4. **Event model and POST input.** Define a Java `record` with caller-supplied `eventId`
+   and Java field `isFinal` mapped from JSON `finalEvent`. Keep the generated event row
+   `id` in the persistence model. Wire POST to the record and exercise the typed input in
+   the unit and Hurl tests. Omit metadata.
 
 5. **Database schema and ORM mappings.** Add trace and event tables to
    `docker/init-scripts/db/01-init-schema.sql`. Map ordinary Java `@Entity` classes with
    Jakarta Persistence and Hibernate. Keep the records from slices 3 and 4 as API contracts.
+   Give the event table a database-generated `BIGINT` identity primary key named `id`.
+   Store the caller's `eventId` in `event_id` and allow repeated values. Index the trace key
+   with `occurred_at DESC, id DESC` for latest-event lookups.
    Define keys and constraints so the next slice can insert an event before trace creation
    is implemented. Verify the schema and mappings against PostgreSQL.
 6. **Service layer and persistence.** Wire the controllers to a service. The GET method
@@ -41,17 +44,20 @@ expectations as the endpoints gain behavior.
    expectation leaves it `STARTED`. Log trace creation and actual status changes. Test
    those outcomes and completion of an existing trace.
 8. **Expire waiting traces on read.** After lookup, return `COMPLETED` and
-   `TTL_EXPIRED_FOR_EVENT` unchanged. Evaluate TTL only for a waiting trace. Read the latest
-   event by `occurredAt` and add its TTL to that timestamp. Persist and log the
-   actual expiry transition before responding. Test with controlled time, including an event
-   delayed past its deadline, and verify the public status with Hurl.
+   `TTL_EXPIRED_FOR_EVENT` unchanged. Evaluate TTL for `STARTED` and `WAITING_OTHER_EVENT`
+   when the latest event supplies a TTL. Order by `occurredAt` descending, then by the
+   generated event row `id` descending. Add TTL to that event's timestamp. Persist expiry
+   with a conditional PostgreSQL update matching the observed trace version and eligible status.
+   If the update changes zero rows, reload the trace and evaluate the current state. Log expiry
+   only when written. Test with controlled time and verify the public status with Hurl.
 9. **Protect completed traces.** Reject POST to a completed trace before writing an event
    or changing trace state. Log the rejection. Draft response: HTTP 409. Add one POST-to-GET
    check showing the rejection and unchanged trace.
 10. **Advance traces on subsequent events.** Accept matching and unexpected events on
     non-completed traces, including after expiry. A final event completes the trace. A
-    non-final event updates the active wait only if it is latest by `occurredAt`. If it
-    has no next expectation, clear the wait and set `STARTED`. Log actual status changes,
+    non-final event updates the active wait only if it wins the timestamp and row ID ordering.
+    If it has no next expectation, clear the named wait and set `STARTED`, keeping its
+    deadline if it supplies a TTL. Log actual status changes,
     including expiry recovery, and accepted late
     arrivals. Store each accepted submission, including repeated IDs. Extend tests for clearing
     a wait, matching and unexpected arrivals, late arrivals, and repeated IDs.
