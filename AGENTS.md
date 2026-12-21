@@ -3,8 +3,7 @@
 - Use [docs/README.md](docs/README.md) for assessment context and decisions. Preserve the
   original `README.md` and `SETUP.md` unless the user requests changes.
 - Keep changes scoped to the user request. Commit only the files the user authorizes.
-- Use clear, concise explanations. The user is an experienced software engineer who knows C#
-  and is new to Java syntax. When explaining Java code, use short C# analogies where Java syntax
+- User knows C# and is new to Java syntax. When explaining Java code, use short C# analogies where Java syntax
   or semantics differ.
 
 ## Update the assessment records as work happens
