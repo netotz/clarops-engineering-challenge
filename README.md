@@ -1,5 +1,17 @@
 # Distributed Event Watchdog Challenge
 
+## Submission index
+
+Solution notes and AI tracking are maintained in `docs/`.
+
+- [Solution notes and verification](docs/README.md)
+- [Development tasks](docs/TASKS.md)
+- [AI usage](docs/AI_USAGE.md)
+- [Prompt summaries](docs/PROMPTS.md)
+- [Testing skill](docs/skills/minimal-testing/SKILL.md)
+
+The original assessment text follows below.
+
 ## Context
 
 In Clarops, some operational flows are distributed across multiple services. Each service may emit events when it completes an action. In many cases, after one event is received, another event is expected to arrive within a specific time window.

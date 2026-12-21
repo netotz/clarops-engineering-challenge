@@ -51,6 +51,7 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Added the completed-trace guard and PostgreSQL and Hurl cases for rejected writes.
 - Implemented later-event transitions and drafted PostgreSQL and Hurl cases for recovery,
   event-time ordering, and repeated submissions.
+- Reviewed the first ten slices against the assessment and added a reviewer index to the root README.
 
 ## Accepted suggestions
 

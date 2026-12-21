@@ -57,6 +57,9 @@ expectations as the endpoints gain behavior.
     including expiry recovery, and accepted late arrivals. Store each accepted submission,
     including repeated IDs. Tests: `NEXT-1` through `NEXT-3`, `LATE-1` through `LATE-3`,
     `ORDER-1`, `ORDER-2`, and `REPEAT-1`.
+11. **Add the reviewer index.** Link the solution notes, development tasks, AI usage,
+    prompt summaries, and testing guidance from the top of the root README. Preserve
+    the original assessment text. Verify that each link resolves.
 
 See the [test matrix](README.md#test-matrix) for expected results. Refine the open lifecycle
 rules before implementing the affected slices.
