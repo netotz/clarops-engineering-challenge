@@ -29,6 +29,7 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Corrected an AI-introduced arrival-order assumption after the candidate confirmed that the latest event is selected by `occurredAt`.
 - Documented the generated event row ID, tie-break rule, and TTL without a named expectation. Checked the assessment's `finalEvent` JSON contract.
 - Recorded the candidate's choice to guard expiry with a conditional PostgreSQL update.
+- Drafted the test matrix and mapped its cases to development slices using the minimal-testing skill.
 
 ## Accepted suggestions
 

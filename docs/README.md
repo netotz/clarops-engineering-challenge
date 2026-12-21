@@ -103,6 +103,42 @@ independently of status changes. Treat the file as diagnostic history.
 
 [Spring Boot logging](https://docs.spring.io/spring-boot/4.0/reference/features/logging.html)
 
+## Test matrix
+
+Start with one case per distinct behavior. Extend the same Hurl flows across slices.
+Use a controlled clock for TTL and a controlled database interleaving for the expiry race.
+
+| Case | Test | Scenario | Expected result |
+| --- | --- | --- | --- |
+| GET-1 | Hurl, file check | Call the GET scaffold | Empty HTTP 200. Local log includes the trace ID. |
+| POST-1 | Hurl | Send event JSON to the POST scaffold | HTTP 501. |
+| GET-2 | Unit, Hurl | GET uses a stub trace | Return the stub's trace status. |
+| POST-2 | Unit, Hurl | Send JSON with `finalEvent` set or omitted | Map it to Java `isFinal`, default omission to false, and preserve the scaffold response. |
+| DB-1 | PostgreSQL | Initialize the schema and save two events with the same external ID | Both mappings work. Rows have distinct generated IDs and the same supplied ID. |
+| DB-2 | Hurl; PostgreSQL if needed | POST an event for a seeded trace, then GET it | Return the existing trace and show the event count growing. If the count is unavailable, verify the event row with a focused database check. |
+| TRACE-1 | Unit, Hurl | First non-final event has no next expectation or TTL | Create the trace. GET returns `STARTED` with no deadline. |
+| TRACE-2 | Unit, Hurl | First non-final event defines an expectation and TTL | GET returns `WAITING_OTHER_EVENT` with the expected name and deadline. |
+| TRACE-3 | Unit | First event is final | Create the trace as `COMPLETED`. |
+| TRACE-4 | Unit, Hurl | An event for an existing trace is final with `result = ERROR` | Reuse the trace and return `COMPLETED`. Preserve the event result. |
+| TTL-1 | Unit, Hurl | The named event does not arrive within TTL | GET returns waiting before the deadline and persists expiry after it. A repeated GET returns the stored expiry. |
+| TTL-2 | Unit, Hurl | A first event supplies TTL without an expected name | GET returns `STARTED` before the deadline and `TTL_EXPIRED_FOR_EVENT` after it. |
+| TTL-3 | Unit | The producer timestamp plus TTL is already past on arrival | The first GET reports expiry based on `occurredAt`. |
+| TTL-4 | Unit | GET finds a completed trace whose former deadline has passed | Return `COMPLETED` without an expiry write. |
+| TTL-5 | PostgreSQL | POST replaces a wait after GET reads its deadline and before GET writes expiry | The expiry update affects zero rows. GET re-reads the trace and the new wait remains intact. |
+| DONE-1 | Hurl | POST to a completed trace, then GET it | POST returns the planned HTTP 409. Status and event count stay unchanged. |
+| NEXT-1 | Unit, Hurl extension | The expected event arrives on time and names a successor | Stay waiting with the new name and deadline. |
+| NEXT-2 | Unit, Hurl extension | A later non-final event has no successor | Clear the named wait and return `STARTED`. Keep a deadline if the event supplies TTL. |
+| NEXT-3 | Hurl | An unexpected event on a non-expired trace supplies a successor | Accept it and replace the active expectation. |
+| LATE-1 | Unit, Hurl | The matching event arrives after expiry and supplies a successor | Accept it and return `WAITING_OTHER_EVENT` with the new deadline. |
+| LATE-2 | Unit, Hurl extension | An unexpected event arrives after expiry with no successor | Accept it and return `STARTED`. |
+| LATE-3 | Unit, Hurl extension | A final event arrives after expiry | Accept it and return `COMPLETED`. |
+| ORDER-1 | Unit, Hurl | A later-arriving non-final event has an earlier `occurredAt` | Count the event. Preserve the expectation and deadline from the newer occurrence. |
+| ORDER-2 | PostgreSQL, Hurl | Two events share `occurredAt` and external `eventId` but set different expectations | Store both. Use the expectation from the greater generated row ID. |
+| REPEAT-1 | Hurl | Submit identical event JSON twice to a non-completed trace | Accept both. The event count grows by two. |
+
+Add one case each for an unknown trace, an exact-deadline read, and a named expectation
+without a TTL once their outcomes are decided. Keep Hurl assertions on public responses.
+
 ## Run and validate
 
 See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
