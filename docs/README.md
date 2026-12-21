@@ -63,6 +63,14 @@ before trace creation is wired. SQL owns the schema. `models.event.Event` and `m
 serve as both JSON models and JPA entities. Database IDs and the trace version are hidden
 from JSON. The trace's event-derived response fields are JPA-transient.
 
+Keep route handlers and services with their watchdog feature in `features.event` or
+`features.trace`. Both features can use the shared models without depending on each other's
+packages. Retain the starter's health feature to verify PostgreSQL can serve the seeded row
+using the setup guides.
+
+[Spring Boot code layout](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html)
+· [Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/)
+
 Track one active expectation in event-time order. Keep all accepted events in history.
 A later-arriving non-final event with an earlier `occurredAt` does not replace the current
 expectation. An accepted final event still completes the trace.

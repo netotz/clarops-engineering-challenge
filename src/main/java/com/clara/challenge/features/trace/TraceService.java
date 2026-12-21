@@ -1,4 +1,4 @@
-package com.clara.challenge.trace;
+package com.clara.challenge.features.trace;
 
 import com.clara.challenge.models.trace.Trace;
 import com.clara.challenge.models.trace.TraceStatus;

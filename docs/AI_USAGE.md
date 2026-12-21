@@ -40,6 +40,8 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Added the watchdog schema and JPA entities and implemented the PostgreSQL mapping check `DB-1`.
 - Checked Jakarta Persistence's entity requirements and consolidated the records and entities
   into shared model classes at the candidate's request.
+- Checked health and feature layout guidance, retained the seeded database check, and grouped
+  endpoint code by feature.
 
 ## Accepted suggestions
 

@@ -1,4 +1,4 @@
-package com.clara.challenge;
+package com.clara.challenge.features.event;
 
 import com.clara.challenge.models.event.Event;
 import jakarta.validation.Valid;

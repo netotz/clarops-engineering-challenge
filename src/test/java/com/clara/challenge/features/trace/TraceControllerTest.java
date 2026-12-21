@@ -1,4 +1,4 @@
-package com.clara.challenge;
+package com.clara.challenge.features.trace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,7 +7,6 @@ import static org.mockito.Mockito.when;
 
 import com.clara.challenge.models.trace.Trace;
 import com.clara.challenge.models.trace.TraceStatus;
-import com.clara.challenge.trace.TraceService;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

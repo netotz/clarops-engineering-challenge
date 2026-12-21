@@ -1,6 +1,5 @@
-package com.clara.challenge;
+package com.clara.challenge.health;
 
-import com.clara.challenge.health.HealthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

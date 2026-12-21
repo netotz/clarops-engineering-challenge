@@ -12,4 +12,5 @@
 - Implement the GET and POST scaffolds, then wire GET to a `Trace` record and verify the stub status.
 - Bind and validate POST input with an `Event` record and separate `EventResult` enum. Verify the final flag and scaffold responses.
 - Add PostgreSQL tables and shared API/JPA models. Check whether records can be entities and explain the test for repeated event IDs.
+- Split shared models by event and trace, assess the starter health check, and organize controllers and services by feature.
 

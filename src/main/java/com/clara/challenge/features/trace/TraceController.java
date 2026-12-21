@@ -1,7 +1,6 @@
-package com.clara.challenge;
+package com.clara.challenge.features.trace;
 
 import com.clara.challenge.models.trace.Trace;
-import com.clara.challenge.trace.TraceService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
