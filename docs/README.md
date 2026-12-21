@@ -145,10 +145,11 @@ See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SE
 With the service running, check the GET and POST scaffolds from the repository root:
 
 ```text
-hurl --test --variable base_url=http://localhost:8080/api hurl/trace-status.hurl hurl/event-ingestion.hurl
+hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
 ```
 
-Expect an empty HTTP 200 for `GET /api/traces/smoke-trace/status` and a matching trace ID
-entry in `logs/clarops.log`.
+Expect HTTP 200 with `traceId: "smoke-trace"` and `status: "STARTED"` for
+`GET /api/traces/smoke-trace/status`, plus a matching trace ID entry in `logs/clarops.log`.
+The response is a stub with zero events until the service reads persisted traces.
 Expect HTTP 501 for `POST /api/events` and an ingestion request entry in the same file.
 

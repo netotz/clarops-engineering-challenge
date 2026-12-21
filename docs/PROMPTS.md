@@ -9,5 +9,5 @@
 - Create a minimal testing skill based on Microsoft's guidance for unit tests.
 - Map the agreed behavior to a test matrix and assign the cases to development slices.
 - Run Maven tests and one live Hurl pass after each implementation attempt. Run Spotless only on request and start each new slice only when explicitly requested.
-- Implement and verify the GET and POST scaffolds with local file logging and Hurl smoke tests.
+- Implement the GET and POST scaffolds, then wire GET to a `Trace` record and verify the stub status.
 
