@@ -14,6 +14,8 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Reviewed the assessment and starter code.
 - Checked prerequisites and verified the starter health endpoint against PostgreSQL.
 - Drafted the Windows setup guide and initialized these assessment notes.
+- Drafted repository guidance for keeping the assessment records current during Codex work.
+- Condensed the assessment into a working reference and grouped prompt summaries by topic.
 
 ## Accepted suggestions
 
@@ -26,5 +28,4 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 
 ## Manual review
 
-- Candidate review of the generated Windows guide and these notes is pending.
-
+- Windows guide worked, kept.
