@@ -142,5 +142,12 @@ without a TTL once their outcomes are decided. Keep Hurl assertions on public re
 ## Run and validate
 
 See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
-Add Hurl commands and request and response examples after the endpoints are implemented.
+With the service running, check the GET scaffold from the repository root:
+
+```text
+hurl --test --variable base_url=http://localhost:8080/api hurl/trace-status.hurl
+```
+
+Expect an empty HTTP 200 for `GET /api/traces/smoke-trace/status` and a matching trace ID
+entry in `logs/clarops.log`.
 

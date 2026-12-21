@@ -8,5 +8,6 @@
 - Compare Spring Boot text logs with a PostgreSQL log table. Plan local file logging and confirm the active wait follows the greatest `occurredAt`.
 - Create a minimal testing skill based on Microsoft's guidance for unit tests.
 - Map the agreed behavior to a test matrix and assign the cases to development slices.
-- Verify tests and service startup after each implementation attempt. Start each new slice only when explicitly requested.
+- Run Maven tests and one live Hurl pass after each implementation attempt. Run Spotless only on request and start each new slice only when explicitly requested.
+- Implement the first slice end to end: GET scaffold, local file logging, and Hurl verification.
 

@@ -9,6 +9,10 @@
 See the [session prompt summaries](PROMPTS.md). Record the exact unit-test standard prompt
 and any prompts used to generate or refine Hurl tests when that work begins.
 
+Hurl GET scaffold request, with `GET-1` in the [test matrix](README.md#test-matrix) as context:
+
+> Excellent. Let us begin the implementation. Try to implement iteration one end to end.
+
 ## Work assisted by AI
 
 - Reviewed the assessment and starter code.
@@ -30,6 +34,7 @@ and any prompts used to generate or refine Hurl tests when that work begins.
 - Documented the generated event row ID, tie-break rule, and TTL without a named expectation. Checked the assessment's `finalEvent` JSON contract.
 - Recorded the candidate's choice to guard expiry with a conditional PostgreSQL update.
 - Drafted the test matrix and mapped its cases to development slices using the minimal-testing skill.
+- Implemented the GET scaffold, local logging, and the corresponding Hurl smoke test.
 
 ## Accepted suggestions
 
