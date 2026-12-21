@@ -48,6 +48,7 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Recorded the candidate's decision to reset the disposable development database on schema changes
   and define the full schema in the initialization script.
 - Implemented read-time expiry and tested deadline boundaries and a stale PostgreSQL update.
+- Added the completed-trace guard and PostgreSQL and Hurl cases for rejected writes.
 
 ## Accepted suggestions
 

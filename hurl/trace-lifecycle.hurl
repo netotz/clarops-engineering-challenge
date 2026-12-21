@@ -51,3 +51,22 @@ HTTP 200
 [Asserts]
 jsonpath "$.status" == "COMPLETED"
 jsonpath "$.lastEventResult" == "ERROR"
+
+POST {{base_url}}/events
+Content-Type: application/json
+{
+  "eventId": "event-after-completion",
+  "traceId": "started-{{run_id}}",
+  "eventName": "RECEIVED",
+  "result": "SUCCESS",
+  "occurredAt": "{{final_occurred_at}}",
+  "nextExpectedEvent": "APPROVED",
+  "nextEventTtlSeconds": 30
+}
+HTTP 409
+
+GET {{base_url}}/traces/started-{{run_id}}/status
+HTTP 200
+[Asserts]
+jsonpath "$.status" == "COMPLETED"
+jsonpath "$.eventsReceived" == 2

@@ -17,10 +17,10 @@ public class EventController {
 
     @PostMapping("/events")
     public ResponseEntity<Void> receiveEvent(@Valid @RequestBody Event event) {
-        eventService.receiveEvent(event);
+        var wasAccepted = eventService.tryReceiveEvent(event);
 
         return ResponseEntity
-                .status(HttpStatus.CREATED)
+                .status(wasAccepted ? HttpStatus.CREATED : HttpStatus.CONFLICT)
                 .build();
     }
 }

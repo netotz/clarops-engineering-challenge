@@ -16,5 +16,6 @@
 - Wire GET and POST through services to PostgreSQL. Keep the repositories and event count, and verify the POST-to-GET flow with Hurl.
 - Implement trace creation, initial waiting, and completion in slice 7.
 - Implement expiry on GET with a stored event-time deadline and a version-checked update.
+- Reject events on completed traces and verify that the stored trace and event count stay unchanged. Name the boolean service action `tryReceiveEvent`.
 - Provide one PowerShell block for Hurl. Prefer Java `var` for locals, reset the local database when the schema changes, and review unit test overlap.
 

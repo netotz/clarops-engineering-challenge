@@ -1,6 +1,7 @@
 package com.clara.challenge.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.clara.challenge.features.event.EventService;
 import com.clara.challenge.features.trace.TraceRepository;
@@ -34,11 +35,31 @@ class TraceIngestionTest {
     private EntityManager entityManager;
 
     @Test
+    void tryReceiveEvent_WhenTraceIsCompleted_RejectsWithoutWriting() {
+        var traceId = UUID.randomUUID().toString();
+        var occurredAt = Instant.EPOCH;
+        eventService.tryReceiveEvent(new Event("final-event", traceId, "FINISHED", EventResult.SUCCESS,
+                occurredAt, null, null, true));
+        var event = new Event("unexpected-event", traceId, "RECEIVED", EventResult.SUCCESS,
+                occurredAt.plusSeconds(1), "APPROVED", 30L, false);
+
+        var wasAccepted = eventService.tryReceiveEvent(event);
+        entityManager.flush();
+        entityManager.clear();
+        var trace = traceService.getTrace(traceId)
+                .orElseThrow();
+
+        assertFalse(wasAccepted);
+        assertEquals(1, trace.getEventsReceived());
+        assertEquals(TraceStatus.COMPLETED, trace.getStatus());
+    }
+
+    @Test
     void getTrace_WhenEventTimeDeadlinePassed_PersistsExpiry() {
         var traceId = UUID.randomUUID().toString();
         var event = new Event("test-event", traceId, "RECEIVED", EventResult.SUCCESS,
                 Instant.EPOCH, "APPROVED", 30L, false);
-        eventService.receiveEvent(event);
+        eventService.tryReceiveEvent(event);
         entityManager.flush();
         entityManager.clear();
 
@@ -70,13 +91,13 @@ class TraceIngestionTest {
     }
 
     @Test
-    void receiveEvent_WhenTraceIsNew_StoresWaitingStatusAndEventTimeDeadline() {
+    void tryReceiveEvent_WhenTraceIsNew_StoresWaitingStatusAndEventTimeDeadline() {
         var traceId = UUID.randomUUID().toString();
         var occurredAt = Instant.parse("2026-06-15T10:00:00Z");
         var event = new Event("test-event", traceId, "RECEIVED", EventResult.SUCCESS,
                 occurredAt, "APPROVED", 30L, false);
 
-        eventService.receiveEvent(event);
+        eventService.tryReceiveEvent(event);
         entityManager.flush();
         entityManager.clear();
         var trace = traceRepository.findByTraceId(traceId)
@@ -89,13 +110,13 @@ class TraceIngestionTest {
     }
 
     @Test
-    void receiveEvent_WhenTraceExists_ExposesPersistedEventCount() {
+    void tryReceiveEvent_WhenTraceExists_ExposesPersistedEventCount() {
         var traceId = UUID.randomUUID().toString();
         entityManager.persist(new Trace(traceId, TraceStatus.STARTED));
         var event = new Event("test-event", traceId, "RECEIVED", EventResult.ERROR,
                 Instant.parse("2026-06-15T10:00:00Z"), null, null, false);
 
-        eventService.receiveEvent(event);
+        eventService.tryReceiveEvent(event);
         entityManager.flush();
         entityManager.clear();
         var trace = traceService.getTrace(traceId)

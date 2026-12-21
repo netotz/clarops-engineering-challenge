@@ -2,6 +2,7 @@ package com.clara.challenge.features.event;
 
 import com.clara.challenge.models.event.Event;
 import com.clara.challenge.models.event.EventResult;
+import com.clara.challenge.models.trace.TraceStatus;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +18,7 @@ public class EventService {
     private final EventRepository eventRepository;
 
     @Transactional
-    public void receiveEvent(Event event) {
+    public boolean tryReceiveEvent(Event event) {
         var traceId = event.getTraceId();
         var wasCreated = eventRepository.insertTraceIfMissing(traceId) == 1;
         var trace = eventRepository
@@ -25,6 +26,12 @@ public class EventService {
                 .orElseThrow();
 
         var previousStatus = trace.getStatus();
+
+        if (previousStatus == TraceStatus.COMPLETED) {
+            LOGGER.warn("Rejected event for completed traceId={} eventId={}", traceId, event.getEventId());
+
+            return false;
+        }
 
         if (event.isFinal()) {
             trace.complete();
@@ -52,5 +59,7 @@ public class EventService {
             LOGGER.info("Stored event for traceId={} eventId={}",
                     event.getTraceId(), event.getEventId());
         }
+
+        return true;
     }
 }

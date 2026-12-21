@@ -48,7 +48,7 @@ expectations as the endpoints gain behavior.
    If the update changes zero rows, reload the trace and evaluate the current state. Log expiry
    only when written. Tests: `TTL-1` through `TTL-5`.
 9. **Protect completed traces.** Reject POST to a completed trace before writing an event
-   or changing trace state. Log the rejection. Draft response: HTTP 409. Test: `DONE-1`.
+   or changing trace state. Log the rejection and return HTTP 409. Test: `DONE-1`.
 10. **Advance traces on subsequent events.** Accept matching and unexpected events on
     non-completed traces, including after expiry. A final event completes the trace. A
     non-final event updates the active wait only if it wins the timestamp and row ID ordering.

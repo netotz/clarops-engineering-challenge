@@ -36,7 +36,7 @@ internal service operation.
 | Latest non-final event has no next expectation | Clear the named wait and set `STARTED`. Keep its deadline if it provides a TTL. | Creation or change to `STARTED` |
 | Latest non-final event by `occurredAt` has a next expectation and TTL | Set or replace the active wait and report `WAITING_OTHER_EVENT`, including after expiry | Creation or change to waiting, including recovery |
 | Event with `isFinal = true` on a new or non-completed trace | `COMPLETED` | Creation or change to completed, including recovery |
-| POST to a completed trace | Reject before writing and preserve `COMPLETED` | Rejection |
+| POST to a completed trace | Return HTTP 409 before saving the event. Preserve `COMPLETED`. | Rejection |
 | GET finds a completed or already expired trace | Return the stored status unchanged | No transition message |
 | GET finds an expired deadline on a `STARTED` or `WAITING_OTHER_EVENT` trace | Persist and return `TTL_EXPIRED_FOR_EVENT` | Change to expired |
 
@@ -139,7 +139,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | TTL-3 | Unit | The producer timestamp plus TTL is already past on arrival | The first GET reports expiry based on `occurredAt`. |
 | TTL-4 | Unit | GET finds a completed trace whose former deadline has passed | Return `COMPLETED` without an expiry write. |
 | TTL-5 | PostgreSQL | POST replaces a wait after GET reads its deadline and before GET writes expiry | The expiry update affects zero rows. GET re-reads the trace and the new wait remains intact. |
-| DONE-1 | Hurl | POST to a completed trace, then GET it | POST returns the planned HTTP 409. Status and event count stay unchanged. |
+| DONE-1 | PostgreSQL, Hurl | POST to a completed trace, then GET it | POST returns HTTP 409. Status and event count stay unchanged. |
 | NEXT-1 | Unit, Hurl extension | The expected event arrives on time and names a successor | Stay waiting with the new name and deadline. |
 | NEXT-2 | Unit, Hurl extension | A later non-final event has no successor | Clear the named wait and return `STARTED`. Keep a deadline if the event supplies TTL. |
 | NEXT-3 | Hurl | An unexpected event on a non-expired trace supplies a successor | Accept it and replace the active expectation. |
@@ -175,7 +175,8 @@ hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/e
 ```
 
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
-unknown trace. POST returns HTTP 201 after saving the event, or HTTP 400 for invalid input.
+unknown trace. POST returns HTTP 201 after saving the event, HTTP 400 for invalid input,
+or HTTP 409 if the trace is completed.
 POST creates a missing trace, applies its first wait, or completes it for a final event.
 GET persists expiry when it observes a passed deadline. Use the Windows Hurl command for the
 lifecycle and expiry tests with fresh trace IDs per run.

@@ -22,7 +22,7 @@ class EventServiceTest {
             "true,  ,         true,  SUCCESS, COMPLETED",
             "false, ,         true,  ERROR,   COMPLETED"
     })
-    void receiveEvent_WhenStatusRuleApplies_PersistsExpectedStatus(
+    void tryReceiveEvent_WhenStatusRuleApplies_PersistsExpectedStatus(
             boolean wasCreated, String nextEvent, boolean isFinal, EventResult result,
             TraceStatus expected) {
         var repository = mock(EventRepository.class);
@@ -35,7 +35,7 @@ class EventServiceTest {
         when(repository.insertTraceIfMissing(traceId)).thenReturn(wasCreated ? 1 : 0);
         when(repository.findTraceForUpdate(traceId)).thenReturn(Optional.of(trace));
 
-        service.receiveEvent(event);
+        service.tryReceiveEvent(event);
 
         assertEquals(expected, trace.getStatus());
     }
