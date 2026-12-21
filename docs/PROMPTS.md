@@ -8,7 +8,7 @@
 - Compare Spring Boot text logs with a PostgreSQL log table. Plan local file logging and confirm the active wait follows the greatest `occurredAt`.
 - Create a minimal testing skill based on Microsoft's guidance for unit tests.
 - Map the agreed behavior to a test matrix and assign the cases to development slices.
-- Run Maven tests and one live Hurl pass after each implementation attempt. Run Spotless only on request and start each new slice only when explicitly requested.
+- Run Maven tests after each implementation attempt. Document manual Windows Hurl checks with explicit file paths, and start each new slice only when explicitly requested.
 - Implement the GET and POST scaffolds, then wire GET to a `Trace` record and verify the stub status.
 - Bind and validate POST input with an `Event` record and separate `EventResult` enum. Verify the final flag and scaffold responses.
 

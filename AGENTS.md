@@ -11,12 +11,10 @@
 
 - Start each slice only when the user explicitly asks. Wait for that request after finishing
   the current slice.
-- After each implementation attempt, including partial work, run `mvn test`, start the
-  service once with `mvn spring-boot:run`, and run the applicable Hurl tests against it.
-  Reuse the running PostgreSQL service and the available Hurl executable.
-- Use Hurl as the live API check. Make a separate request only when an affected behavior
-  lacks Hurl coverage. Run Spotless only when the user asks.
-- Finish the current slice with passing tests and a working service before moving on.
+- After each implementation attempt, including partial work, run `mvn test`.
+- The user runs the live Hurl checks using [WINDOWS_SETUP.md](WINDOWS_SETUP.md#run-hurl-manually).
+  Run Hurl, start the service for live verification, or run Spotless only when asked.
+- Report the Maven result and whether live Hurl verification is pending before finishing a slice.
 
 ## Update the assessment records as work happens
 

@@ -58,6 +58,14 @@ With PostgreSQL still running, run the Spring context test from the repository r
 mvn test
 ```
 
+## Run Hurl manually
+
+Keep `mvn spring-boot:run` open. From the repository root in a second PowerShell window:
+
+```powershell
+hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/event-ingestion.hurl
+```
+
 ## Start or stop PostgreSQL separately
 
 Run the following from the repository root if you want to start PostgreSQL before running the test
