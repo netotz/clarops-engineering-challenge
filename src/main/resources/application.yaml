@@ -2,6 +2,10 @@ server:
   servlet:
     context-path: /api
 
+logging:
+  file:
+    name: logs/clarops.log
+
 spring:
   application:
     name: clarops-sr-engineer-challenge
