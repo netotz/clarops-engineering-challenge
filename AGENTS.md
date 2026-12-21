@@ -7,6 +7,15 @@
 - User knows C# and is new to Java syntax. When explaining Java code, use short C# analogies where Java syntax
   or semantics differ.
 
+## Implement one slice at a time
+
+- Start each slice only when the user explicitly asks. Wait for that request after finishing
+  the current slice.
+- After every implementation attempt, including partial work, run the available tests, start
+  the service, and check the health endpoint and any affected routes.
+- Before calling a slice complete, confirm that all applicable tests pass and the full service
+  starts and responds. Fix verification failures within the current slice before moving on.
+
 ## Update the assessment records as work happens
 
 - [docs/PROMPTS.md](docs/PROMPTS.md) — Summarize prompts by topic in a few short sentences each.
