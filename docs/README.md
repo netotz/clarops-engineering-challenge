@@ -186,3 +186,7 @@ POST creates a missing trace, applies the latest event's wait, or completes it f
 GET persists expiry when it observes a passed deadline. Use the Windows Hurl command for the
 lifecycle and expiry tests with fresh trace IDs per run.
 
+[GitHub Actions CI](../.github/workflows/ci.yml) runs Maven on JDK 21 and the full Hurl
+suite on push and pull request. Each run initializes a fresh PostgreSQL service from the
+same schema and fixtures used locally.
+

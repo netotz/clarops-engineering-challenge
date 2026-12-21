@@ -1,0 +1,105 @@
+name: Maven and Hurl
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      SPRING_DOCKER_COMPOSE_ENABLED: 'false'
+      SPRING_DATASOURCE_PASSWORD: clarops-ci
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: clarops_challenge
+          POSTGRES_USER: clarops
+          POSTGRES_PASSWORD: clarops-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U clarops -d clarops_challenge"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Initialize PostgreSQL
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+            -U clarops -d clarops_challenge < docker/init-scripts/db/01-init-schema.sql
+          for fixture in hurl/fixtures/*.sql; do
+            docker exec -i "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+              -U clarops -d clarops_challenge < "$fixture"
+          done
+
+      - name: Run Maven tests
+        run: ./mvnw -B -ntp test
+
+      - name: Install Hurl
+        env:
+          HURL_VERSION: '8.0.1'
+          HURL_SHA256: cac7c4670d69444db120edb21fe06c97ba8c80dcc52279957c8dd18f05fb0c06
+        run: |
+          archive="hurl-${HURL_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/Orange-OpenSource/hurl/releases/download/${HURL_VERSION}/${archive}" \
+            --output "$RUNNER_TEMP/$archive"
+          printf '%s  %s\n' "$HURL_SHA256" "$RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${archive%.tar.gz}/bin" >> "$GITHUB_PATH"
+
+      - name: Start Spring Boot and run Hurl
+        run: |
+          base_url=http://localhost:8080
+          ./mvnw -B -ntp spring-boot:run > "$RUNNER_TEMP/spring-boot.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..60}; do
+            if curl --fail --silent --max-time 2 "$base_url/health" > /dev/null; then
+              break
+            fi
+            if ! kill -0 "$app_pid" 2>/dev/null || [[ "$attempt" == 60 ]]; then
+              echo "Spring Boot did not become healthy."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          now=$(date +%s)
+          hurl --test --variable "base_url=$base_url" \
+            --variable "run_id=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --variable "occurred_at=$(date -u -d "@$((now - 1))" +%Y-%m-%dT%H:%M:%SZ)" \
+            --variable "final_occurred_at=$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)" \
+            --variable "expired_occurred_at=$(date -u -d "@$((now - 60))" +%Y-%m-%dT%H:%M:%SZ)" \
+            hurl/*.hurl
+
+      - name: Show application log on failure
+        if: failure()
+        run: |
+          if [[ -f "$RUNNER_TEMP/spring-boot.log" ]]; then
+            tail -n 100 "$RUNNER_TEMP/spring-boot.log"
+          fi

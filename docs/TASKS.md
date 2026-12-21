@@ -65,6 +65,9 @@ expectations as the endpoints gain behavior.
     deadline are representable. Cover accepted and rejected values for each modified
     field. Remove the starter's global `/api` prefix and verify POST, GET, and health
     use the root paths.
+13. **Automate verification in GitHub Actions.** Provision PostgreSQL on the runner, apply
+    the schema and Hurl fixtures, run Maven tests on JDK 21, start Spring Boot, and run
+    every Hurl scenario against the live service on pushes and pull requests.
 
 See the [test matrix](README.md#test-matrix) for expected results. Refine the open lifecycle
 rules before implementing the affected slices.
