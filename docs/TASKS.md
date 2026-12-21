@@ -40,10 +40,10 @@ expectations as the endpoints gain behavior.
    `WAITING_OTHER_EVENT` in the same transaction. A first non-final event with no next
    expectation leaves it `STARTED`. Log trace creation and actual status changes.
    Tests: `TRACE-1` through `TRACE-4`.
-8. **Expire waiting traces on read.** After lookup, return `COMPLETED` and
-   `TTL_EXPIRED_FOR_EVENT` unchanged. Evaluate TTL for `STARTED` and `WAITING_OTHER_EVENT`
-   when the latest event supplies a TTL. Order by `occurredAt` descending, then by the
-   generated event row `id` descending. Add TTL to that event's timestamp. Persist expiry
+8. **Expire traces on read.** After lookup, return `COMPLETED` and
+   `TTL_EXPIRED_FOR_EVENT` unchanged. Evaluate the stored deadline for `STARTED` and
+   `WAITING_OTHER_EVENT`. POST calculates it from `occurredAt` plus TTL when it sets the
+   active expectation. Expire at the deadline or later. Persist expiry
    with a conditional PostgreSQL update matching the observed trace version and eligible status.
    If the update changes zero rows, reload the trace and evaluate the current state. Log expiry
    only when written. Tests: `TTL-1` through `TTL-5`.

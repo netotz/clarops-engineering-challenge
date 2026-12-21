@@ -42,8 +42,9 @@ internal service operation.
 
 `nextEventTtlSeconds` is the time window for the next event. Use the event with the greatest
 `occurredAt`. For equal timestamps, use the greatest generated event row `id`. Add that
-event's TTL to its timestamp. GET evaluates the deadline on `STARTED` and
-`WAITING_OTHER_EVENT` if a TTL exists. With a TTL but no expected name, any next event can
+event's TTL to its timestamp when it sets the active expectation. GET evaluates the stored
+deadline on `STARTED` and `WAITING_OTHER_EVENT` if a TTL exists. The deadline is expired
+when the service clock reaches or passes it. With a TTL but no expected name, any next event can
 advance the trace. A delayed event can establish a deadline that has already
 passed. This preserves the producer's time window and assumes producer timestamps are reliable
 enough for the MVP. A receipt-time clock would grant a full window after ingestion, even for
@@ -85,7 +86,6 @@ it may have on transitions.
 
 ### Open decisions
 
-TTL boundary.
 Resolve the starter's `/api` prefix against the specified routes.
 
 - A missing TTL provides no expiry deadline. Confirm whether an expectation without a TTL
@@ -134,7 +134,7 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | TRACE-2 | Unit, PostgreSQL, Hurl | First non-final event defines an expectation and TTL | GET returns `WAITING_OTHER_EVENT` with the expected name and deadline. |
 | TRACE-3 | Unit | First event is final | Create the trace as `COMPLETED`. |
 | TRACE-4 | Unit, Hurl | An event for an existing trace is final with `result = ERROR` | Reuse the trace and return `COMPLETED`. Preserve the event result. |
-| TTL-1 | Unit, Hurl | The named event does not arrive within TTL | GET returns waiting before the deadline and persists expiry after it. A repeated GET returns the stored expiry. |
+| TTL-1 | Unit, Hurl | The named event does not arrive within TTL | GET returns waiting before the deadline and persists expiry at or after it. A repeated GET returns the stored expiry. |
 | TTL-2 | Unit, Hurl | A first event supplies TTL without an expected name | GET returns `STARTED` before the deadline and `TTL_EXPIRED_FOR_EVENT` after it. |
 | TTL-3 | Unit | The producer timestamp plus TTL is already past on arrival | The first GET reports expiry based on `occurredAt`. |
 | TTL-4 | Unit | GET finds a completed trace whose former deadline has passed | Return `COMPLETED` without an expiry write. |
@@ -150,8 +150,8 @@ Use a controlled clock for TTL and a controlled database interleaving for the ex
 | ORDER-2 | PostgreSQL, Hurl | Two events share `occurredAt` and external `eventId` but set different expectations | Store both. Use the expectation from the greater generated row ID. |
 | REPEAT-1 | Hurl | Submit identical event JSON twice to a non-completed trace | Accept both. The event count grows by two. |
 
-Add one case each for an exact-deadline read and a named expectation
-without a TTL once their outcomes are decided. Keep Hurl assertions on public responses.
+Add a case for a named expectation without a TTL once its outcome is decided. Keep Hurl
+assertions on public responses.
 
 ## Run and validate
 
@@ -177,5 +177,6 @@ hurl --test --variable base_url=http://localhost:8080/api hurl/trace.hurl hurl/e
 GET returns HTTP 200 with the stored trace and its event count, or HTTP 404 for an
 unknown trace. POST returns HTTP 201 after saving the event, or HTTP 400 for invalid input.
 POST creates a missing trace, applies its first wait, or completes it for a final event.
-Use the Windows Hurl command for the lifecycle test with fresh trace IDs per run.
+GET persists expiry when it observes a passed deadline. Use the Windows Hurl command for the
+lifecycle and expiry tests with fresh trace IDs per run.
 

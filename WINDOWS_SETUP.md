@@ -71,7 +71,7 @@ second PowerShell window at the repository root:
 
     $runId = [guid]::NewGuid().ToString('N')
     $now = [DateTimeOffset]::UtcNow
-    hurl --test --variable base_url=http://localhost:8080/api --variable "run_id=$runId" --variable "occurred_at=$($now.AddSeconds(-1).ToString('o'))" --variable "final_occurred_at=$($now.ToString('o'))" hurl/trace.hurl hurl/event-ingestion.hurl hurl/trace-lifecycle.hurl
+    hurl --test --variable base_url=http://localhost:8080/api --variable "run_id=$runId" --variable "occurred_at=$($now.AddSeconds(-1).ToString('o'))" --variable "final_occurred_at=$($now.ToString('o'))" --variable "expired_occurred_at=$($now.AddMinutes(-1).ToString('o'))" hurl/trace.hurl hurl/event-ingestion.hurl hurl/trace-lifecycle.hurl hurl/trace-expiry.hurl
 }
 ```
 
