@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class HealthController {
 
-  private final HealthService healthService;
+    private final HealthService healthService;
 
-  @GetMapping("/health")
-  public String index() {
-    return healthService.getMessage();
-  }
+    @GetMapping("/health")
+    public String index() {
+        return healthService.getMessage();
+    }
 }

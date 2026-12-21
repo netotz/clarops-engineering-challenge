@@ -13,10 +13,10 @@ import lombok.Getter;
 @Table(schema = "clarops_challenge_schema", name = "health")
 public class Health {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  @Column(nullable = false)
-  private String message;
+    @Column(nullable = false)
+    private String message;
 }

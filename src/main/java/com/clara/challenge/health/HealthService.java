@@ -7,12 +7,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class HealthService {
 
-  private final HealthRepository healthRepository;
+    private final HealthRepository healthRepository;
 
-  public String getMessage() {
-    return healthRepository.findAll().stream()
-        .findFirst()
-        .map(Health::getMessage)
-        .orElse("unavailable");
-  }
+    public String getMessage() {
+        return healthRepository
+                .findAll()
+                .stream()
+                .findFirst()
+                .map(Health::getMessage)
+                .orElse("unavailable");
+    }
 }
