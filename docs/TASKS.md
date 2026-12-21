@@ -8,26 +8,27 @@ expectations as the endpoints gain behavior.
    its trace ID. Test: `GET-1`.
 2. **POST route scaffold.** Add `POST /events` with HTTP 501 while ingestion is unimplemented.
    Log the POST request and its scaffold response. Test: `POST-1`.
-3. **Trace model and GET response.** Define a Java `record` with the seven trace response fields
+3. **Trace model and GET response.** Define a Java `Trace` class with the seven trace response fields
    in the assessment notes. Wire GET to return a trace status from an in-memory stub. Add a
    unit test that supplies a fake trace and checks the returned status. Replace the empty-body
    assertion in the GET smoke test. Test: `GET-2`.
-4. **Event model and POST input.** Define a Java `record` with caller-supplied `eventId`
+4. **Event model and POST input.** Define a Java `Event` class with caller-supplied `eventId`
    and Java field `isFinal` mapped from JSON `finalEvent`. Keep the generated event row
-   `id` in the persistence model. Wire POST to the record and extend the POST smoke test.
+   `id` internal. Wire POST to the model and extend the POST smoke test.
    Omit metadata. Test: `POST-2`.
 
 5. **Database schema and ORM mappings.** Add trace and event tables to
    `docker/init-scripts/db/01-init-schema.sql`. Map ordinary Java `@Entity` classes with
-   Jakarta Persistence and Hibernate. Keep the records from slices 3 and 4 as API contracts.
+   Jakarta Persistence and Hibernate. Use the same `Trace` and `Event` classes for JSON and
+   persistence. Keep database-only fields out of the HTTP contract.
    Give the event table a database-generated `BIGINT` identity primary key named `id`.
    Store the caller's `eventId` in `event_id` and allow repeated values. Index the trace key
    with `occurred_at DESC, id DESC` for latest-event lookups.
    Define keys and constraints so the next slice can insert an event before trace creation
    is implemented. Test: `DB-1`.
 6. **Service layer and persistence.** Wire the controllers to a service. The GET method
-   looks up a trace by ID and maps it to the response record. The POST method maps the
-   request record to an event entity and saves it. Log trace lookup and event persistence
+   looks up a trace by ID and returns it. The POST method saves the validated event.
+   Log trace lookup and event persistence
    outcomes in the service, including accepted `ERROR` results. Use Spring Data
    `JpaRepository` interfaces as in the starter's health feature. Replace the scaffold
    expectations with real persistence behavior. Test: `DB-2`.

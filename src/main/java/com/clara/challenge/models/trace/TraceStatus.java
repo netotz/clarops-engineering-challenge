@@ -1,4 +1,4 @@
-package com.clara.challenge.trace;
+package com.clara.challenge.models.trace;
 
 public enum TraceStatus {
     STARTED,

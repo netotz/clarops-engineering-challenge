@@ -1,6 +1,6 @@
 package com.clara.challenge;
 
-import com.clara.challenge.event.Event;
+import com.clara.challenge.models.event.Event;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +19,7 @@ public class EventController {
     @PostMapping("/events")
     public ResponseEntity<Void> receiveEvent(@Valid @RequestBody Event event) {
         LOGGER.info("Event ingestion requested for traceId={} eventId={}, returning HTTP 501",
-                event.traceId(), event.eventId());
+                event.getTraceId(), event.getEventId());
 
         return ResponseEntity
                 .status(HttpStatus.NOT_IMPLEMENTED)

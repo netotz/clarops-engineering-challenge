@@ -58,6 +58,11 @@ identifier and counts accepted submissions in `eventsReceived`. A production sys
 already have a canonical event store and track receipt attempts separately. This MVP uses
 one events table for accepted submissions and their history.
 
+The event table stores the external trace ID directly so ingestion can persist an event
+before trace creation is wired. SQL owns the schema. `models.event.Event` and `models.trace.Trace`
+serve as both JSON models and JPA entities. Database IDs and the trace version are hidden
+from JSON. The trace's event-derived response fields are JPA-transient.
+
 Track one active expectation in event-time order. Keep all accepted events in history.
 A later-arriving non-final event with an earlier `occurredAt` does not replace the current
 expectation. An accepted final event still completes the trace.
@@ -81,7 +86,7 @@ Resolve the starter's `/api` prefix against the specified routes.
 - Omit event metadata from the MVP to focus on trace tracking. Use JSON if flexible metadata
   is added later.
 - Use the existing Spring Data JPA and Hibernate stack for persistence. Keep SQL as the schema
-  source and map API records to JPA entities. Controllers call services, which use Spring Data
+  source and use the shared model classes. Controllers call services, which use Spring Data
   repository interfaces directly for database access.
 - Start the trace response model with the assessment example fields: `traceId`, `status`,
   `lastEventName`, `lastEventResult`, `nextExpectedEvent`, `nextExpectedBefore`, and
@@ -140,6 +145,13 @@ Add one case each for an unknown trace, an exact-deadline read, and a named expe
 without a TTL once their outcomes are decided. Keep Hurl assertions on public responses.
 
 ## Run and validate
+
+For an existing development Docker volume, apply the updated initialization script before
+running `mvn test`. With PostgreSQL already running, use this command from the repository root:
+
+```powershell
+docker compose --env-file docker/.env -f docker/docker-compose.yml exec -T challenge-postgresql sh -c 'PGPASSWORD="$POSTGRESQL_PASSWORD" psql -h localhost -U "$POSTGRESQL_USERNAME" -d "$POSTGRESQL_DATABASE" -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-init-schema.sql'
+```
 
 See the [original setup guide](../SETUP.md) or the [Windows guide](../WINDOWS_SETUP.md).
 With the service running, check the GET and POST scaffolds from the repository root:

@@ -1,4 +1,4 @@
-package com.clara.challenge.event;
+package com.clara.challenge.models.event;
 
 public enum EventResult {
     SUCCESS,

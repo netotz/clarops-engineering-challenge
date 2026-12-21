@@ -37,6 +37,9 @@ Scaffold requests covered `GET-1` and `POST-1` in the [test matrix](README.md#te
 - Added the trace response record, stub service, and GET controller and Hurl checks for `GET-2`.
 - Applied the candidate's model-only naming convention to the trace types.
 - Added the event input record, request validation, and unit and Hurl checks for `POST-2`.
+- Added the watchdog schema and JPA entities and implemented the PostgreSQL mapping check `DB-1`.
+- Checked Jakarta Persistence's entity requirements and consolidated the records and entities
+  into shared model classes at the candidate's request.
 
 ## Accepted suggestions
 
